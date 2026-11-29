@@ -11,9 +11,9 @@ hostname_domain: kecskemethy.net
 
 # Left off until the first full ec2-core.yml run on this host has been checked: turn them on one
 # at a time, with --check --diff first, and keep an SSM session open when enabling the firewall.
-firewall_enabled: false
+firewall_enabled: true
 fail2ban_enabled: false
-geoip_enabled: false
+geoip_enabled: true
 
 # SSH allowlist for GitHub-hosted runners (the deploy accounts below skip Duo, so this is what limits
 # them): the role fills the ipsets, the firewall accepts SSH from them ahead of the country filter.

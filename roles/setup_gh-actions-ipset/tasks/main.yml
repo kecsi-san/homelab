@@ -65,4 +65,6 @@
     - gh-actions-ipset-restore.service
     - gh-actions-ipset-refresh.timer
   become: true
+  # In check mode the units are not installed yet, so enabling them cannot succeed.
+  ignore_errors: "{{ ansible_check_mode }}"
   tags: [gh-actions-ipset]
