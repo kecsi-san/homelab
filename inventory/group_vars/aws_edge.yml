@@ -14,3 +14,9 @@ hostname_domain: kecskemethy.net
 firewall_enabled: false
 fail2ban_enabled: false
 geoip_enabled: false
+
+# DKIM: never let the edge write its own keys over the Vault copies that Terraform publishes to DNS
+# (happened on 2026-11-29, rolled back). The Ansible AppRole cannot read dkim-private/* (write-only
+# backup), so the live keys reach the edge by copying them from the live host during the data
+# migration. Turn the sync back on after the cutover if wanted.
+dkim_vault_sync: false
