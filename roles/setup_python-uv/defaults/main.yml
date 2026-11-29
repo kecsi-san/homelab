@@ -17,6 +17,8 @@ uv_tools:
       - hvac
       # password_hash('sha512') in setup_users needs passlib on the control node (Python 3.13 dropped crypt)
       - passlib
+      # ansible-galaxy needs distlib to install a collection from git (it builds the collection from galaxy.yml's build_ignore manifest)
+      - distlib
   - name: ansible-lint
   - name: checkov
   - name: git-changelog
