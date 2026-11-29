@@ -40,7 +40,9 @@ spec:
                 # loops forever on its certificate-checking prompt; IDM_ADMIN_PASSWORD
                 # is unset because the command reads it as --admin-password, which
                 # cannot be combined with --diff.
-                env -u IDM_ADMIN_PASSWORD opencloud init --diff </dev/null
+                # The diff output carries secrets as context lines, so only status lines are logged.
+                out=$(env -u IDM_ADMIN_PASSWORD opencloud init --diff </dev/null 2>&1) || { echo "init --diff failed"; exit 1; }
+                echo "$out" | grep -E '^(running in diff mode|diff written|no changes)' || true
                 if [ -f opencloud.config.patch ]; then
                   patch opencloud.yaml < opencloud.config.patch
                   rm -f opencloud.config.patch
