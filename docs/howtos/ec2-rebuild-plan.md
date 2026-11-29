@@ -168,7 +168,7 @@ Added to `ec2-core.yml`.
    will fail if issued before cutover. So a pre-cutover `ec2-web.yml` run (e.g. for initial
    verification) is expected to partially fail: 2 of 4 domains issue fine, the other 2 don't until
    after step 6 below. Not a bug; re-run `ec2-web.yml` again after the EIP swap to pick those up.
-3. Migrate data (**after** setup_users has run so UIDs match):
+3. Migrate data (**after** setup_users has run so UIDs match). `ec2-data-migration.md` has the current commands (rsync flags, mirror passes, freeze order); the block below is the original sketch:
    ```bash
    # DKIM keys
    rsync -av old-ec2:/var/lib/rspamd/dkim/ new-ec2:/var/lib/rspamd/dkim/
