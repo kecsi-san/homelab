@@ -84,6 +84,13 @@
       ],
       "groupName": "Python dependencies",
       "commitMessagePrefix": "chore(deps):"
+    },
+    {
+      "description": "OpenCloud: stay on the Production release line (9.1.x). 9.2+ is the Rolling channel, not meant for production.",
+      "matchPackageNames": [
+        "opencloudeu/opencloud"
+      ],
+      "allowedVersions": "/^9\\.1\\./"
     }
   ],
   "kubernetes": {

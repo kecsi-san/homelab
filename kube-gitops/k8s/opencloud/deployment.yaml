@@ -25,14 +25,24 @@ spec:
             - "authentik.kecskemethy.org"
       initContainers:
         - name: init-config
-          image: opencloudeu/opencloud:7.2.6
+          image: opencloudeu/opencloud:9.1.1
           command: ["/bin/sh", "-c"]
           args:
             - |
-              if [ ! -f /etc/opencloud/opencloud.yaml ]; then
+              cd /etc/opencloud
+              if [ ! -f opencloud.yaml ]; then
                 opencloud init --admin-password "$IDM_ADMIN_PASSWORD"
               else
-                echo "config already initialized, skipping"
+                # Migrate an existing config to the new image: `init --diff` writes
+                # opencloud.config.patch with the settings the new version adds.
+                # Stdin is closed and OC_INSECURE=false because the command otherwise
+                # loops forever on its certificate-checking prompt.
+                opencloud init --diff </dev/null
+                if [ -f opencloud.config.patch ]; then
+                  patch opencloud.yaml < opencloud.config.patch
+                  rm -f opencloud.config.patch
+                fi
+                rm -f opencloud.yaml.*.backup
               fi
           env:
             - name: OC_INSECURE
@@ -48,7 +58,7 @@ spec:
               subPath: config
       containers:
         - name: opencloud
-          image: opencloudeu/opencloud:7.2.6
+          image: opencloudeu/opencloud:9.1.1
           args: ["server"]
           ports:
             - name: http
