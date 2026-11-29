@@ -1,2 +1,7 @@
 KbdInteractiveAuthentication yes
 AuthenticationMethods {{ duo_ssh_authentication_methods }}
+{% for user in duo_publickey_only_users %}
+
+Match User {{ user }}
+    AuthenticationMethods publickey
+{% endfor %}

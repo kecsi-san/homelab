@@ -20,3 +20,8 @@ geoip_enabled: false
 # backup), so the live keys reach the edge by copying them from the live host during the data
 # migration. Turn the sync back on after the cutover if wanted.
 dkim_vault_sync: false
+
+# Deploy accounts used by GitHub Actions to push site updates: key only, no Duo (same as the legacy host).
+duo_publickey_only_users:
+  - nerymed
+  - linuxbox

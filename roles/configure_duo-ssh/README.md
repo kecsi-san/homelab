@@ -28,6 +28,7 @@ Only `/etc/pam.d/sshd` is touched; never `/etc/pam.d/common-auth`, which `sudo`,
 |----------|---------|-------------|
 | `duo_pam_failmode` | `safe` | `safe` allows login if Duo's config/API is unreachable; `secure` denies it (higher lockout risk) |
 | `duo_ssh_authentication_methods` | `publickey,keyboard-interactive` | Both factors required, in this order |
+| `duo_publickey_only_users` | `[]` | Accounts that log in with a public key alone and skip Duo (deploy accounts used by GitHub Actions). Each one becomes a `Match User` block with `AuthenticationMethods publickey` |
 | `duo_pam_autopush` | `true` | Automatically sends a Duo Push instead of prompting for passcode/option selection on every login |
 | `duo_pam_module_path` | `/lib64/security/pam_duo.so` | Full path to the PAM module. Debian 13's `duo-unix` package installs it under `/lib64/security/`, not the multiarch `/lib/x86_64-linux-gnu/security/` path libpam searches by default for a bare module name; referencing it by bare name (`pam_duo.so`) fails with `PAM: Module is unknown`. Verify with `dpkg -L duo-unix \| grep pam_duo.so` if targeting a different distro/version. |
 

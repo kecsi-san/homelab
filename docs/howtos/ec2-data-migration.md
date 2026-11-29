@@ -15,6 +15,16 @@ Placeholders: `<old>` is the legacy host's private address, `<edge>` is the edge
 | Vault data | `/opt/vault/data/` | same path | Last step, with Vault stopped on the old host. |
 | `/srv` leftovers | `backups`, `munka`, `usr_src`, `usr_local`, `var_lib` | edge or S3 | The owner reviews these one directory at a time; each one goes to the edge or to S3. |
 
+## Deploy accounts (GitHub Actions)
+
+`nerymed` and `linuxbox` are deploy accounts: GitHub Actions logs in with one ed25519 key each and pushes site updates. On the old host a `Match User` block gives them `AuthenticationMethods publickey`, so they skip Duo. The edge needs the same:
+
+- Create both accounts (UIDs and GIDs 1009 and 1010, locked) through `ec2/users` in Vault, then `ec2-core.yml --tags users`.
+- `duo_publickey_only_users` in `aws_edge.yml` lists them, and `configure_duo-ssh` renders the `Match User` blocks. Run `ec2-core.yml --tags duo` after the accounts exist.
+- Their keys travel with the home copy (`/home/<user>/.ssh`). The accounts are new on the edge, so no existing `authorized_keys` gets overwritten.
+- `nerymed` owns `/var/www/<site>/` for its site. `linuxbox` owns nothing under `/var/www` as far as the permissions show (the site directory belongs to `kecsi`, mode 755), so confirm which workflow uses it and what it writes before cutover.
+- Check whether the workflows pin the server's SSH host key. The edge has different host keys from the old host, so a pinned key makes deploys fail with a host key mismatch after the Elastic IP swap, and so do everyone's `known_hosts` files. Either copy `/etc/ssh/ssh_host_*` from the old host to the edge at cutover, which keeps every client working, or update the pinned key in each workflow. Decide before the cutover.
+
 ## One-time setup
 
 1. The migration key pair was created on the edge (`/root/.ssh/linuxbox-migrate`, no passphrase, never leaves the edge). The owner adds its public half to `~/.ssh/authorized_keys` of the SSH user on the old host, restricted to the edge's address:
