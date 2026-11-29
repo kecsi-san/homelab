@@ -29,6 +29,7 @@ spec:
           command: ["/bin/sh", "-c"]
           args:
             - |
+              set -e
               cd /etc/opencloud
               if [ ! -f opencloud.yaml ]; then
                 opencloud init --admin-password "$IDM_ADMIN_PASSWORD"
@@ -36,8 +37,10 @@ spec:
                 # Migrate an existing config to the new image: `init --diff` writes
                 # opencloud.config.patch with the settings the new version adds.
                 # Stdin is closed and OC_INSECURE=false because the command otherwise
-                # loops forever on its certificate-checking prompt.
-                opencloud init --diff </dev/null
+                # loops forever on its certificate-checking prompt; IDM_ADMIN_PASSWORD
+                # is unset because the command reads it as --admin-password, which
+                # cannot be combined with --diff.
+                env -u IDM_ADMIN_PASSWORD opencloud init --diff </dev/null
                 if [ -f opencloud.config.patch ]; then
                   patch opencloud.yaml < opencloud.config.patch
                   rm -f opencloud.config.patch
