@@ -1,4 +1,10 @@
 ---
+- name: Restart postfix
+  ansible.builtin.systemd:
+    name: postfix
+    state: restarted
+  become: true
+
 - name: Reload postfix
   ansible.builtin.systemd:
     name: postfix

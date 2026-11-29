@@ -16,7 +16,9 @@
     group: root
     mode: "0644"
   become: true
-  notify: Reload postfix
+  # A restart, not a reload: Postfix ignores an inet_protocols change on reload, and the Debian
+  # package starts it with "all" before this file exists, so master died on the first reload.
+  notify: Restart postfix
   tags:
     - postfix
 
