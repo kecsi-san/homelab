@@ -1,0 +1,11 @@
+# Managed by Ansible (role setup_gh-actions-ipset).
+[Unit]
+Description=Daily refresh of the GitHub Actions ipsets
+
+[Timer]
+OnCalendar={{ gh_actions_ipset_calendar }}
+RandomizedDelaySec={{ gh_actions_ipset_random_delay }}
+Persistent=true
+
+[Install]
+WantedBy=timers.target

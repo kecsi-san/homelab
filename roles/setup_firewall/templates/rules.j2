@@ -14,6 +14,9 @@
 {% for src in sources_ssh %}
 -A {{ firewall_chain }} -p tcp -m tcp --dport {{ firewall_ssh_port }} -s {{ src }} -j ACCEPT
 {% endfor %}
+{% for set in ssh_ipsets %}
+-A {{ firewall_chain }} -p tcp -m tcp --dport {{ firewall_ssh_port }} -m set --match-set {{ set }} src -j ACCEPT
+{% endfor %}
 {% if firewall_ssh_countries | length > 0 %}
 -A {{ firewall_chain }} -p tcp -m geoip ! --source-country {{ firewall_ssh_countries | join(',') }} -m tcp --dport {{ firewall_ssh_port }} -j DROP
 {% endif %}

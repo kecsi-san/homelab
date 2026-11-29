@@ -15,6 +15,16 @@ firewall_enabled: false
 fail2ban_enabled: false
 geoip_enabled: false
 
+# SSH allowlist for GitHub-hosted runners (the deploy accounts below skip Duo, so this is what limits
+# them): the role fills the ipsets, the firewall accepts SSH from them ahead of the country filter.
+# Same layout as the legacy host: fail2ban jail, then the ipsets, then drop SSH from outside HU and GB.
+gh_actions_ipset_enabled: true
+firewall_trusted_sources:
+  - 172.30.2.0/24
+firewall_ssh_ipsets_v4: [gh-actions]
+firewall_ssh_ipsets_v6: [gh-actions6]
+firewall_ssh_countries: [HU, GB]
+
 # DKIM: never let the edge write its own keys over the Vault copies that Terraform publishes to DNS
 # (happened on 2026-11-29, rolled back). The Ansible AppRole cannot read dkim-private/* (write-only
 # backup), so the live keys reach the edge by copying them from the live host during the data

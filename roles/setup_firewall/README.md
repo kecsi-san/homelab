@@ -9,7 +9,7 @@ A small, host-level iptables firewall in its own chain: trusted sources, optiona
 - `homelab-firewall.service` reloads the rules at boot, before `fail2ban.service`.
 - Adds one jump `INPUT -> HOMELAB-INPUT`. Chains owned by other tools (fail2ban `f2b-*`, Docker) are never flushed or reordered, and the default INPUT policy stays ACCEPT. Your cloud security group remains the outer layer.
 
-Rule order inside the chain: loopback, established/related, trusted sources (all ports), drop sources, SSH allow-list, country filter for SSH, then `firewall_extra_rules_*`.
+Rule order inside the chain: loopback, established/related, trusted sources (all ports), drop sources, SSH allow-list, SSH ipsets, country filter for SSH, then `firewall_extra_rules_*`.
 
 fail2ban inserts its jumps at the top of `INPUT`, so a banned address is rejected even if it is trusted here. Put the same addresses in `fail2ban_ignoreip` (role `setup_fail2ban`).
 
@@ -21,6 +21,7 @@ fail2ban inserts its jumps at the top of `INPUT`, so a banned address is rejecte
 | `firewall_ssh_port` | `22` | Port the SSH rules apply to |
 | `firewall_trusted_sources` | `[]` | Addresses or CIDRs (IPv4 and IPv6) allowed on every port |
 | `firewall_ssh_allow_sources` | `[]` | Addresses or CIDRs allowed on the SSH port only |
+| `firewall_ssh_ipsets_v4` / `_v6` | `[]` | Names of existing ipsets allowed to reach the SSH port (for example from `setup_gh-actions-ipset`). The sets must exist first |
 | `firewall_ssh_countries` | `[]` | Country codes allowed to reach SSH; others are dropped. Needs `setup_geoip` |
 | `firewall_drop_sources` | `[]` | Addresses or CIDRs dropped everywhere |
 | `firewall_extra_rules_v4` / `_v6` | `[]` | Raw rule fragments without `-A <chain>`, appended last |

@@ -1,0 +1,18 @@
+# Managed by Ansible (role setup_gh-actions-ipset).
+[Unit]
+Description=Restore the GitHub Actions ipsets before the firewall loads
+# Early boot, same reasoning as homelab-firewall.service: no default dependencies, so no ordering cycle.
+DefaultDependencies=no
+ConditionPathExists={{ gh_actions_ipset_conf }}
+After=local-fs.target
+Before=homelab-firewall.service network-pre.target fail2ban.service
+Conflicts=shutdown.target
+Before=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+ExecStart=/bin/sh -c 'ipset restore -exist < {{ gh_actions_ipset_conf }}'
+
+[Install]
+WantedBy=multi-user.target

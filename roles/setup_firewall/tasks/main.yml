@@ -73,6 +73,7 @@
     sources_trusted: "{{ firewall_trusted_sources | reject('contains', ':') | list }}"
     sources_drop: "{{ firewall_drop_sources | reject('contains', ':') | list }}"
     sources_ssh: "{{ firewall_ssh_allow_sources | reject('contains', ':') | list }}"
+    ssh_ipsets: "{{ firewall_ssh_ipsets_v4 }}"
     extra_rules: "{{ firewall_extra_rules_v4 }}"
   become: true
   notify: Apply firewall
@@ -91,6 +92,7 @@
     sources_trusted: "{{ firewall_trusted_sources | select('contains', ':') | list }}"
     sources_drop: "{{ firewall_drop_sources | select('contains', ':') | list }}"
     sources_ssh: "{{ firewall_ssh_allow_sources | select('contains', ':') | list }}"
+    ssh_ipsets: "{{ firewall_ssh_ipsets_v6 }}"
     extra_rules: "{{ firewall_extra_rules_v6 }}"
   become: true
   when: firewall_ipv6

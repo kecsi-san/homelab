@@ -48,6 +48,17 @@
         - geoip
         - security
 
+    # Fills the ipsets that the firewall's SSH rule for GitHub-hosted runners refers to, so it must run first.
+    - name: Setup GitHub Actions SSH allowlist (ipsets)
+      ansible.builtin.import_role:
+        name: setup_gh-actions-ipset
+      become: true
+      when: gh_actions_ipset_enabled | default(false)
+      tags:
+        - gh-actions-ipset
+        - firewall
+        - security
+
     - name: Setup firewall
       ansible.builtin.import_role:
         name: setup_firewall

@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Managed by Ansible (role setup_gh-actions-ipset). Do not edit by hand.
+# Rebuilds the {{ gh_actions_ipset_v4 }}{% if gh_actions_ipset_ipv6 %} and {{ gh_actions_ipset_v6 }}{% endif %} ipsets from the "actions" ranges in {{ gh_actions_ipset_meta_url }}
+# (GitHub-hosted runner egress addresses, which rotate), swaps them in atomically and saves them for
+# the boot-time restore. A failed download leaves the current sets untouched.
+set -euo pipefail
+export PATH="/usr/local/sbin:/usr/sbin:/sbin:/usr/local/bin:/usr/bin:/bin"
+
+SET4="{{ gh_actions_ipset_v4 }}"
+SET6="{{ gh_actions_ipset_v6 }}"
+USE6={{ '1' if gh_actions_ipset_ipv6 else '0' }}
+CONF="{{ gh_actions_ipset_conf }}"
+
+log() { echo "[gh-actions-ipset] $*"; }
+
+META="$(curl -fsS --retry 3 --max-time 60 {{ gh_actions_ipset_meta_url }})"
+echo "$META" | jq -e '.actions | length > 0' > /dev/null \
+  || { echo "{{ gh_actions_ipset_meta_url }} returned no .actions ranges" >&2; exit 1; }
+
+refresh_set() { # <set> <ipset family args> <jq filter>
+  local set="$1" family="$2" want="$3" tmp="$1-tmp"
+  ipset destroy "$tmp" 2> /dev/null || true
+  # shellcheck disable=SC2086
+  ipset create "$tmp" hash:net $family maxelem 65536
+  echo "$META" | jq -r --arg v "$want" '.actions[] | select(contains(":") == ($v == "6"))' \
+    | while read -r cidr; do ipset add "$tmp" "$cidr" -exist; done
+  # The live set must exist for the swap; creating it is a no-op when it does.
+  # shellcheck disable=SC2086
+  ipset create "$set" hash:net $family maxelem 65536 -exist
+  ipset swap "$set" "$tmp"
+  ipset destroy "$tmp"
+}
+
+refresh_set "$SET4" "" 4
+[ "$USE6" = 1 ] && refresh_set "$SET6" "family inet6" 6
+
+install -d -m 0755 "$(dirname "$CONF")"
+{
+  ipset save "$SET4"
+  [ "$USE6" = 1 ] && ipset save "$SET6"
+} > "$CONF.tmp"
+mv "$CONF.tmp" "$CONF"
+
+log "ok: $(ipset list "$SET4" | grep -c '/') v4 ranges$([ "$USE6" = 1 ] && echo ", $(ipset list "$SET6" | grep -c '/') v6 ranges")"

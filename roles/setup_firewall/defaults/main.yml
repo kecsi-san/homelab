@@ -12,6 +12,12 @@ firewall_trusted_sources: []
 # Extra addresses or CIDRs allowed to reach the SSH port only.
 firewall_ssh_allow_sources: []
 
+# Names of existing ipsets whose members may reach the SSH port (for example the sets filled by
+# role setup_gh-actions-ipset). The sets must exist before the rules load: the syntax check fails
+# on an unknown set. One list per family; placed before the country filter.
+firewall_ssh_ipsets_v4: []
+firewall_ssh_ipsets_v6: []
+
 # ISO 3166 country codes allowed to reach the SSH port (e.g. ["HU", "GB"]).
 # Non-empty: SSH from every other country is dropped, unless the source is trusted or
 # in firewall_ssh_allow_sources. Needs the xt_geoip module and country files

@@ -1,0 +1,9 @@
+# Managed by Ansible (role setup_gh-actions-ipset).
+[Unit]
+Description=Refresh the GitHub Actions ipsets from api.github.com/meta
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/refresh-gh-actions-ipset

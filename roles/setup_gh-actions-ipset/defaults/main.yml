@@ -1,0 +1,20 @@
+---
+# Master switch: playbooks only run this role when true.
+gh_actions_ipset_enabled: false
+
+# ipset names. The firewall role references them through firewall_ssh_ipsets_v4 / _v6.
+gh_actions_ipset_v4: gh-actions
+gh_actions_ipset_v6: gh-actions6
+
+# Fill the IPv6 set too. Turn off on hosts with IPv6 disabled.
+gh_actions_ipset_ipv6: true
+
+# Daily refresh (systemd OnCalendar) and the random delay spread on top of it.
+gh_actions_ipset_calendar: "*-*-* 04:00:00"
+gh_actions_ipset_random_delay: 30m
+
+# Where the sets are saved so they can be restored at boot, before the firewall loads.
+gh_actions_ipset_conf: /etc/homelab-firewall/gh-actions-ipsets.conf
+
+# GitHub's published ranges. The runner egress addresses are the "actions" key.
+gh_actions_ipset_meta_url: https://api.github.com/meta

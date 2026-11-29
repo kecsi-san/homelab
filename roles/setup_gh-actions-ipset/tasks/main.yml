@@ -1,0 +1,68 @@
+---
+- name: Install ipset, jq and curl
+  ansible.builtin.apt:
+    name: [ipset, jq, curl]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+  tags: [gh-actions-ipset]
+
+- name: Create the config directory
+  ansible.builtin.file:
+    path: "{{ gh_actions_ipset_conf | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+  tags: [gh-actions-ipset]
+
+- name: Install the refresh script
+  ansible.builtin.template:
+    src: refresh-gh-actions-ipset.j2
+    dest: /usr/local/sbin/refresh-gh-actions-ipset
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+  tags: [gh-actions-ipset]
+
+- name: Install the systemd units
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - gh-actions-ipset-restore.service
+    - gh-actions-ipset-refresh.service
+    - gh-actions-ipset-refresh.timer
+  become: true
+  notify: Reload systemd
+  tags: [gh-actions-ipset]
+
+- name: Flush handlers so the units exist
+  ansible.builtin.meta: flush_handlers
+  tags: [gh-actions-ipset]
+
+# The firewall role's rules reference these sets, so they must be filled before it runs.
+# The saved file marks a finished first run; the timer keeps them fresh afterwards.
+- name: Fill the sets for the first time
+  ansible.builtin.command:
+    cmd: /usr/local/sbin/refresh-gh-actions-ipset
+    creates: "{{ gh_actions_ipset_conf }}"
+  become: true
+  tags: [gh-actions-ipset]
+
+- name: Enable the boot restore and the daily refresh
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: "{{ 'started' if item.endswith('.timer') else omit }}"
+  loop:
+    - gh-actions-ipset-restore.service
+    - gh-actions-ipset-refresh.timer
+  become: true
+  tags: [gh-actions-ipset]
