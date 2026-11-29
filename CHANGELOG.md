@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- fix(setup_python-uv): add distlib to the ansible-core tool so ansible-galaxy can install git collections ([c44ab2f](https://github.com/kecsi-san/homelab/commit/c44ab2ff6ac50f0ac9d95a93d5d13e975a333942) by Zoltan K).
 - fix(grafana-operator): sync with ServerSideApply, CRD exceeds the 262KB apply limit ([dc1b23a](https://github.com/kecsi-san/homelab/commit/dc1b23afb5930edec3682a9621fcd5177c750f51) by Zoltan K).
 - fix(inventory): keep the edge from writing DKIM keys to Vault ([90c47db](https://github.com/kecsi-san/homelab/commit/90c47db8d7f871d5d9a1f470d523dba345a7a2f6) by Zoltan K).
 - fix(setup_email-server): restart Postfix after main.cf changes ([3fa3215](https://github.com/kecsi-san/homelab/commit/3fa321554e54206acf2a8aa02229fb711fa0c7ea) by Zoltan K).
