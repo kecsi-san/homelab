@@ -13,7 +13,7 @@ Placeholders: `<old>` is the legacy host's private address, `<edge>` is the edge
 | Other home data | `/home/kecsi` (everything but `Maildir/`, `.ssh`, dotfiles), `/home/nerymed`, `/home/linuxbox` | same path | The two accounts need entries in the Vault `ec2/users` secret first, with UIDs 1009 and 1010. |
 | Websites | `/var/www/` (a symlink to `/opt/www`) | `/var/www/` | All sites, including the ones without an edge vhost yet. `www-data` is also in group `kecsi` on the old host, check which directories rely on it. |
 | Vault data | `/opt/vault/data/` | same path | Last step, with Vault stopped on the old host. |
-| `/srv` leftovers | `backups`, `munka`, `usr_src`, `usr_local`, `var_lib` | edge or S3 | The owner reviews these one directory at a time; each one goes to the edge or to S3. |
+| `/srv` leftovers | `backups`, `munka`, `usr_src`, `usr_local`, `var_lib` | S3 or left behind | Reviewed. `backups` and `munka` were uploaded to S3 by hand. `usr_local`, `var_lib` and the other users' homes stay behind on purpose. Only `/usr/src/github.com` was copied from `usr_src`. |
 
 ## Deploy accounts (GitHub Actions)
 
