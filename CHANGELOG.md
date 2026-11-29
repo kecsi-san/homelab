@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- fix(setup_email-server): judge mail from trusted relays by the real client, optional forged-sender rule ([e027ef5](https://github.com/kecsi-san/homelab/commit/e027ef53b528fcf75d5855348fb32eb5e545cc0e) by Zoltan K).
+- fix(setup_firewall): DefaultDependencies=no on the boot unit, breaks an ordering cycle ([c2e0a25](https://github.com/kecsi-san/homelab/commit/c2e0a25edbf89a558478c4fd24282ecb45cc19c2) by Zoltan K).
 - fix(setup_users): match unresolved templates with a regex, a literal braces pair breaks the when ([e747d85](https://github.com/kecsi-san/homelab/commit/e747d851da34de937f735a9d3620562506e9d31e) by Zoltan K).
 - fix(setup_users): skip ssh_key values that are unresolved templates ([6af717e](https://github.com/kecsi-san/homelab/commit/6af717e0035ce715e0b92e1ce6390ee328ad9d21) by Zoltan K).
 - fix(setup_python-uv): add passlib to the ansible-core tool ([f219d3e](https://github.com/kecsi-san/homelab/commit/f219d3e86c445c33ec5ba19e2b9d4fc6f31eddfc) by Zoltan K).
