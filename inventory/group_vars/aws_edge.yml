@@ -14,3 +14,13 @@ hostname_domain: kecskemethy.net
 firewall_enabled: false
 fail2ban_enabled: false
 geoip_enabled: false
+
+# Share the SSH control socket with interactive sessions (matches the `edge` block in ~/.ssh/config),
+# so one Duo approval covers a manual login and every Ansible run for 30 minutes after last use.
+# Replaces aws_all.yml's ansible_ssh_args (which can't be appended to), so the Duo-related options
+# are repeated here. The socket must be on a Linux tmpfs (WSL2), hence /run/user/%i/.
+ansible_ssh_args: >-
+  -C -o ControlMaster=auto -o ControlPersist=30m
+  -o ControlPath=/run/user/%i/ssh-%C
+  -o PreferredAuthentications=publickey,keyboard-interactive
+  -o KbdInteractiveAuthentication=yes
