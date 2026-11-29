@@ -1,6 +1,6 @@
 # setup_gh-actions-ipset
 
-Keeps two ipsets of GitHub-hosted runner addresses current, so SSH from GitHub Actions can be allowed through a country filter. Runner addresses rotate, and GitHub's guidance is to poll `api.github.com/meta` instead of pinning a list.
+Keeps two ipsets of GitHub-hosted runner addresses current, so SSH from GitHub Actions can pass a country filter. The addresses rotate, and GitHub recommends polling `api.github.com/meta` instead of pinning a list.
 
 ## What it does
 
@@ -46,4 +46,4 @@ An address is allowed when `sudo ipset test gh-actions <address>` succeeds.
 
 ## Notes
 
-The ranges list covers every GitHub-hosted runner, not only your repositories, so anyone running a workflow on GitHub-hosted runners can reach the SSH port. What stops them is the key and the fail2ban jail. A self-hosted runner or a bastion with a fixed address is the stricter alternative.
+The ranges cover every GitHub-hosted runner, not only your repositories, so anyone who runs a workflow on a hosted runner can reach the SSH port. Only the key and the fail2ban jail stop them. A self-hosted runner or a bastion with a fixed address is stricter.

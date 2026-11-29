@@ -23,7 +23,7 @@ Placeholders: `<old>` is the legacy host's private address, `<edge>` is the edge
 - `duo_publickey_only_users` in `aws_edge.yml` lists them, and `configure_duo-ssh` renders the `Match User` blocks. Run `ec2-core.yml --tags duo` after the accounts exist.
 - Their keys travel with the home copy (`/home/<user>/.ssh`). The accounts are new on the edge, so no existing `authorized_keys` gets overwritten.
 - `nerymed` owns `/var/www/<site>/` for its site. `linuxbox` owns nothing under `/var/www` as far as the permissions show (the site directory belongs to `kecsi`, mode 755), so confirm which workflow uses it and what it writes before cutover.
-- Check whether the workflows pin the server's SSH host key. The edge has different host keys from the old host, so a pinned key makes deploys fail with a host key mismatch after the Elastic IP swap, and so do everyone's `known_hosts` files. Either copy `/etc/ssh/ssh_host_*` from the old host to the edge at cutover, which keeps every client working, or update the pinned key in each workflow. Decide before the cutover.
+- The edge keeps its own SSH host keys. Neither deploy workflow pins a host key (`appleboy/ssh-action` runs without a `fingerprint`), so deploys keep working after the Elastic IP swap. Only `known_hosts` files on your own machines warn: clear the old entries with `ssh-keygen -R`.
 
 ## One-time setup
 
