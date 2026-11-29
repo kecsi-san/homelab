@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- fix(grafana-operator): sync with ServerSideApply, CRD exceeds the 262KB apply limit ([dc1b23a](https://github.com/kecsi-san/homelab/commit/dc1b23afb5930edec3682a9621fcd5177c750f51) by Zoltan K).
 - fix(inventory): keep the edge from writing DKIM keys to Vault ([90c47db](https://github.com/kecsi-san/homelab/commit/90c47db8d7f871d5d9a1f470d523dba345a7a2f6) by Zoltan K).
 - fix(setup_email-server): restart Postfix after main.cf changes ([3fa3215](https://github.com/kecsi-san/homelab/commit/3fa321554e54206acf2a8aa02229fb711fa0c7ea) by Zoltan K).
 - fix(setup_email-server): judge mail from trusted relays by the real client, optional forged-sender rule ([e027ef5](https://github.com/kecsi-san/homelab/commit/e027ef53b528fcf75d5855348fb32eb5e545cc0e) by Zoltan K).
