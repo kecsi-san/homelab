@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- fix(ssh-hardening): raise MaxSessions default to 10 so connection sharing works ([5dbb1db](https://github.com/kecsi-san/homelab/commit/5dbb1dba0b929862bc61bc3eacae2edaf402ad36) by Zoltan K).
 - fix(opencloud): log only status lines from 'init --diff', its diff output contains secrets ([878a2ea](https://github.com/kecsi-san/homelab/commit/878a2ea708f28698858eea873240a1c07d1e2cd8) by Zoltan K).
 - fix(opencloud): unset IDM_ADMIN_PASSWORD for 'init --diff' and fail the init container on errors ([ad85f6b](https://github.com/kecsi-san/homelab/commit/ad85f6b92852573651452b8636d4822fefdbe8aa) by Zoltan K).
 - fix(setup_python-uv): add distlib to the ansible-core tool so ansible-galaxy can install git collections ([c44ab2f](https://github.com/kecsi-san/homelab/commit/c44ab2ff6ac50f0ac9d95a93d5d13e975a333942) by Zoltan K).
