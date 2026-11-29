@@ -93,6 +93,7 @@ Recurring maintenance, not one-off tasks; re-verify occasionally rather than che
 
 ## Ansible secrets management
 
+- [ ] **Keep credentials in Vault, not in a private repo (2026-11-29)**: decided against moving secrets into a separate private repo. It would hold them as plaintext in git, with no audit log or rotation, and Ansible, Terraform and ESO already read from Vault. To do: (1) finish the SealedSecrets to Vault migration (see `docs/howtos/vault-secrets-architecture.md`); (2) go through the gitignored `secrets.yml` and the vaulted `local.yml` values for anything that belongs in Vault; (3) keep a copy of the Vault root credentials and unseal keys outside Vault, because Vault will run on the edge node these playbooks rebuild. Personal identifiers (the `.hu` domains, real names) are a separate, lower-priority question: a small private repo or Vault-backed variables could replace the plaintext values in non-Markdown files.
 - [ ] **Helper scripts (`scripts/`)**: (a) random secret generator: writes `INTERNAL_TOKEN`, `SECRET_KEY`, `client-secret` etc. into `secrets.yml`; (b) ✅ `scripts/cloudflare-zone-id.sh <token> [domain]`: looks up zone ID and prints `secrets.yml` snippet; auto-reads `domain_name` from `vars.yml` if domain omitted
 
 ## AWS / Golden Image
