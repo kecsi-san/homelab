@@ -6,7 +6,10 @@ sshd_hardening_client_alive_count_max: 2
 sshd_hardening_compression: false
 sshd_hardening_log_level: VERBOSE
 sshd_hardening_max_auth_tries: 2
-sshd_hardening_max_sessions: 2
+# Not lynis's suggested 2: every command, scp and Ansible task is one session on a shared
+# (ControlMaster) connection. With a login shell open, a third session was refused, ssh fell back to a
+# fresh login and Duo pushed again (about ten pushes in ten minutes on 2026-11-29).
+sshd_hardening_max_sessions: 10
 sshd_hardening_permit_root_login: false
 sshd_hardening_x11_forwarding: false
 sshd_hardening_allow_agent_forwarding: false

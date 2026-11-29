@@ -27,7 +27,7 @@ The live EC2 box has `/etc/ssh/sshd_config.d/lynis_hardening.conf`: created once
 | `sshd_hardening_compression` | `false` | `Compression` |
 | `sshd_hardening_log_level` | `VERBOSE` | `LogLevel` |
 | `sshd_hardening_max_auth_tries` | `2` | `MaxAuthTries` |
-| `sshd_hardening_max_sessions` | `2` | `MaxSessions` |
+| `sshd_hardening_max_sessions` | `10` | `MaxSessions`. Keep it above 2: with SSH connection sharing, every command and Ansible task is a session, and a refused one makes ssh log in again (and Duo push again) |
 | `sshd_hardening_permit_root_login` | `false` | `PermitRootLogin` |
 | `sshd_hardening_x11_forwarding` | `false` | `X11Forwarding` |
 | `sshd_hardening_allow_agent_forwarding` | `false` | `AllowAgentForwarding` |
