@@ -22,6 +22,14 @@ Ansible automation for setting up and maintaining developer and DevOps environme
 - **Run the `humanizer` plugin on every Markdown doc in this repo before it's committed** (`docs/**/*.md`, `README.md`, role `README.md` files, `TODO.md`, any other `.md`) — `CLAUDE.md` is the only exemption. Applies to edits on existing docs too, not just newly created ones; `TODO.md` was missed for a while under a narrower reading of this rule (fixed 2026-08-09) since it's edited far more often than created.
 - **No PHP, anywhere, ever.** No PHP application gets deployed to either cluster, evaluated as a homelab app candidate, or otherwise brought into this repo, regardless of feature fit or how good its Kubernetes/Helm story is. This is a hard exclusion from past experience running Drupal and WordPress, not a preference to weigh against other criteria — a PHP app is dropped from consideration on sight (see `docs/research/homelab-cloud-storage-comparison.md` for the Nextcloud example).
 
+## SSH
+
+- **Hosts with a 2FA push (`linuxbox`, the legacy EC2 host, and `edge`, its replacement):** connect with the bare alias (`ssh linuxbox ...`) so `~/.ssh/config` applies the ControlMaster settings. Never pass your own `-o ControlPath`/`ControlMaster` options. Check the socket with `ssh -O check <host>` first; if there is no master, stop and ask the user to log in. A fresh connection from here sends a push the user may not be able to answer. Other hosts have no 2FA yet and use plain key auth.
+- **One call at a time.** The legacy host allows `MaxSessions 2`, and the user's own shell uses one. Never run parallel Bash calls to these hosts or SSH in loops; a refused session falls back to a new login and another push. Combine checks into one call.
+- **Quick read-only checks only.** Scope them by path, time and size. Anything that takes minutes (`lynis audit`, `debsums`, big `find`/`grep`, scans, upgrades) is started by the user, detached (`systemd-run` with `Nice`/`CPUQuota`/`MemoryMax`), and Claude reads the result file afterwards. The small instance stalls under such jobs, which drops the shared connection and forces a new push.
+- **Use host aliases from `~/.ssh/config`, not raw IPs.**
+- **`pkill`/`kill`:** run `pgrep -a <name>` first and match exact process names with `-x`. Never use `pkill -f` with a pattern that could match your own shell.
+
 ## Public Repository — Personal Data Policy
 
 This repo (`kecsi-san/homelab`) is public. Treat personal identifiers (family names, gamertags, nicknames — not just credentials) with the same care as secrets:
