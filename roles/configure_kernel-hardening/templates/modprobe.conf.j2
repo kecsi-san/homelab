@@ -1,0 +1,4 @@
+# Managed by Ansible (role configure_kernel-hardening). Do not edit by hand.
+{% for module in kernel_hardening_blocked_modules %}
+install {{ module }} /bin/true
+{% endfor %}

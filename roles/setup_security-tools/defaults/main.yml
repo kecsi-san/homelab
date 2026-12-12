@@ -9,3 +9,36 @@ security_apt_packages:
 security_brew_tools:
   - trivy
   - hadolint
+
+# debsums: checks installed package files against the checksums apt recorded. The daily cron job
+# only produces output (mail to root, journal tag `debsums`) when a file differs. Off by default:
+# the role also runs on workstations and kube nodes that do not need it (Lynis PKGS-7370).
+security_debsums_enabled: false
+security_debsums_cron_check: daily
+
+# Config files and directories whose mode is set on every run, so a package upgrade that resets one
+# is corrected on the next run. List of {path, mode}, optionally owner and group. Empty by default.
+# Lynis (FILE-7524) expects these on a Debian server:
+#   security_file_modes:
+#     - { path: /etc/crontab, mode: "0600" }
+#     - { path: /etc/ssh/sshd_config, mode: "0600" }
+#     - { path: /etc/cron.d, mode: "0700" }
+#     - { path: /etc/cron.daily, mode: "0700" }
+#     - { path: /etc/cron.hourly, mode: "0700" }
+#     - { path: /etc/cron.weekly, mode: "0700" }
+#     - { path: /etc/cron.monthly, mode: "0700" }
+security_file_modes: []
+
+# Binaries owned by a package: a plain chmod is undone by the next upgrade, so these use
+# `dpkg-statoverride`, which dpkg re-applies on every upgrade. List of {path, mode}, optionally owner
+# and group (default root). Use it to make the compilers root-only (Lynis HRDN-7222) without removing
+# them: DKMS (the xtables-addons GeoIP module) runs as root and needs gcc and make on each kernel update.
+#   security_statoverrides:
+#     - { path: /usr/bin/x86_64-linux-gnu-gcc-14, mode: "0750" }
+# The path is the real file, not a symlink such as /usr/bin/gcc, and it changes with the gcc version.
+security_statoverrides: []
+
+# Lynis tests to skip, written to /etc/lynis/custom.prf, so the score and the suggestion list only show
+# what is still open. Use it for deliberate decisions, not to hide a problem. Test id, or
+# `TEST-ID:detail` where the test supports it (for example a sysctl key). Empty by default.
+security_lynis_skip_tests: []

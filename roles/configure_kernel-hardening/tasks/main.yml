@@ -1,0 +1,23 @@
+---
+- name: Write /etc/sysctl.d/90-hardening.conf
+  ansible.builtin.template:
+    src: sysctl.conf.j2
+    dest: /etc/sysctl.d/90-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: kernel_hardening_sysctl | length > 0
+  notify: Apply kernel hardening sysctl
+  tags: [kernel-hardening, hardening, security]
+
+- name: Block rare network protocol modules
+  ansible.builtin.template:
+    src: modprobe.conf.j2
+    dest: /etc/modprobe.d/blacklist-rare-net.conf
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: kernel_hardening_blocked_modules | length > 0
+  tags: [kernel-hardening, hardening, security]

@@ -1,0 +1,23 @@
+---
+# Master switch: playbooks only run this role when true.
+kernel_hardening_enabled: false
+
+# Kernel parameters written to /etc/sysctl.d/90-hardening.conf and applied at once. Key -> value.
+# Chosen from a Lynis run (KRNL-6000). Left out on purpose, add them per host if they fit:
+#   kernel.modules_disabled = 1      blocks every module load until the next reboot, which breaks the
+#                                    DKMS xtables-addons module (GeoIP firewall) after a kernel update
+#   net.ipv4.conf.all.forwarding = 0 breaks Docker and any routing/NAT; set it only on hosts with neither
+#   kernel.unprivileged_bpf_disabled Debian already sets 2, which is stricter than the 1 Lynis asks for
+kernel_hardening_sysctl:
+  dev.tty.ldisc_autoload: 0
+  fs.protected_fifos: 2
+  net.core.bpf_jit_harden: 2
+
+# Kernel modules that can never be loaded: written as `install <module> /bin/true` into
+# /etc/modprobe.d/blacklist-rare-net.conf. Rare network protocols with a history of local
+# privilege-escalation bugs; none is needed on a web/mail host (Lynis NETW-3200).
+kernel_hardening_blocked_modules:
+  - dccp
+  - sctp
+  - rds
+  - tipc

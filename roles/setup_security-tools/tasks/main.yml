@@ -135,3 +135,62 @@
   loop: "{{ security_brew_tools }}"
   become: false
   when: security_tools_enabled
+
+# debsums — package file integrity check, daily via the cron job the package ships.
+- name: Install debsums
+  ansible.builtin.package:
+    name: debsums
+    state: present
+  become: true
+  when: security_tools_enabled and security_debsums_enabled and ansible_system == 'Linux'
+
+- name: Set the debsums cron check
+  ansible.builtin.lineinfile:
+    path: /etc/default/debsums
+    regexp: '^CRON_CHECK='
+    line: "CRON_CHECK={{ security_debsums_cron_check }}"
+  become: true
+  when: security_tools_enabled and security_debsums_enabled and ansible_system == 'Linux'
+
+# File and directory modes (Lynis FILE-7524). file reports "changed" only when a mode differs.
+- name: Set file and directory modes
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    mode: "{{ item.mode }}"
+    owner: "{{ item.owner | default(omit) }}"
+    group: "{{ item.group | default(omit) }}"
+  become: true
+  loop: "{{ security_file_modes }}"
+  loop_control:
+    label: "{{ item.path }}"
+  when: security_tools_enabled and ansible_system == 'Linux'
+
+# Package-owned binaries (for example the compilers, Lynis HRDN-7222): dpkg-statoverride keeps the
+# mode across upgrades. Skips a path that already has an override.
+- name: Restrict package-owned binaries with dpkg-statoverride
+  ansible.builtin.shell:
+    cmd: |
+      set -e
+      if dpkg-statoverride --list {{ item.path | quote }} > /dev/null; then
+        exit 0
+      fi
+      dpkg-statoverride --update --add {{ item.owner | default('root') }} {{ item.group | default('root') }} {{ item.mode }} {{ item.path | quote }}
+      echo changed
+  register: security_statoverride_result
+  changed_when: "'changed' in security_statoverride_result.stdout"
+  become: true
+  loop: "{{ security_statoverrides }}"
+  loop_control:
+    label: "{{ item.path }}"
+  when: security_tools_enabled and ansible_system == 'Linux'
+
+# Lynis profile with the deliberate skips; /etc/lynis exists once the package is installed.
+- name: Write the Lynis custom profile
+  ansible.builtin.template:
+    src: lynis-custom.prf.j2
+    dest: /etc/lynis/custom.prf
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: security_tools_enabled and ansible_system == 'Linux' and security_lynis_skip_tests | length > 0

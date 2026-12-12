@@ -1,0 +1,4 @@
+# Managed by Ansible (role configure_kernel-hardening). Do not edit by hand.
+{% for key, value in kernel_hardening_sysctl | dictsort %}
+{{ key }} = {{ value }}
+{% endfor %}

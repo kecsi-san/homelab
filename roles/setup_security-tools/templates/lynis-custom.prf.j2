@@ -1,0 +1,5 @@
+# Managed by Ansible (role setup_security-tools). Do not edit by hand.
+# Deliberate decisions: these tests are not reported as suggestions.
+{% for test in security_lynis_skip_tests %}
+skip-test={{ test }}
+{% endfor %}

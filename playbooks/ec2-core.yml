@@ -108,6 +108,26 @@
         - hardening
         - security
 
+    - name: Configure kernel hardening (sysctl, blocked modules)
+      ansible.builtin.import_role:
+        name: configure_kernel-hardening
+      become: true
+      when: kernel_hardening_enabled | default(false)
+      tags:
+        - kernel-hardening
+        - hardening
+        - security
+
+    - name: Setup auditd
+      ansible.builtin.import_role:
+        name: setup_auditd
+      become: true
+      when: auditd_enabled | default(false)
+      tags:
+        - auditd
+        - hardening
+        - security
+
     - name: Configure sudo
       ansible.builtin.import_role:
         name: configure_sudo

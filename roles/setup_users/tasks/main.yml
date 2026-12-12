@@ -42,6 +42,22 @@
   tags:
     - users
 
+# Home directories are private by default (Lynis HOME-9304 wants 750 or stricter). A user can override
+# it with home_mode in the list. rsync --archive during a data migration restores the source modes, so
+# this role is rerun afterwards to correct them.
+- name: Set home directory modes
+  ansible.builtin.file:
+    path: "{{ item.home | default('/home/' ~ item.name) }}"
+    state: directory
+    mode: "{{ item.home_mode | default(users_home_mode) }}"
+  become: true
+  loop: "{{ ec2_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: users_home_mode | length > 0 or item.home_mode is defined
+  tags:
+    - users
+
 # A key that is still a Jinja template (for example "{{ some_var | default(omit) }}", left over from
 # when the user list lived in secrets.yml) is a literal string once it comes back from a Vault lookup:
 # Ansible does not template lookup results, so the module would receive "{{ ... }}" as the key and fail.

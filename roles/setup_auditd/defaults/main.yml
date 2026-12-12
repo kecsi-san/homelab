@@ -1,0 +1,22 @@
+---
+# Master switch: playbooks only run this role when true.
+auditd_enabled: false
+
+auditd_apt_packages:
+  - auditd
+
+# Rules written to /etc/audit/rules.d/90-hardening.rules, one audit rule per line. Lynis (ACCT-9628)
+# flags an auditd that runs with no rules at all; this small set watches what matters on a web/mail
+# host: accounts, sudo, sshd configuration and kernel module loading. Keep a rule out of the list and
+# the role simply does not write it.
+#
+# The rules are not made immutable (no `-e 2`): that would need a reboot to change them.
+auditd_rules:
+  - -w /etc/passwd -p wa -k identity
+  - -w /etc/shadow -p wa -k identity
+  - -w /etc/group -p wa -k identity
+  - -w /etc/sudoers -p wa -k sudo
+  - -w /etc/sudoers.d/ -p wa -k sudo
+  - -w /etc/ssh/sshd_config -p wa -k sshd
+  - -w /etc/ssh/sshd_config.d/ -p wa -k sshd
+  - -a always,exit -F arch=b64 -S init_module,finit_module,delete_module -k modules

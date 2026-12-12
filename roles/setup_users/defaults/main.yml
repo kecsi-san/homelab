@@ -13,6 +13,8 @@
 #   sudo          if true, appends user to 'sudo' group (default: false)
 #   ssh_key       SSH public key string for authorized_keys — store in secrets.yml
 #   password_hash SHA512-CRYPT hash — store in secrets.yml; omit to lock the account
+#   home          home directory (default: /home/<name>)
+#   home_mode     mode of the home directory (default: users_home_mode)
 #
 # Group ordering note: groups listed here must exist at the time this role runs.
 # 'adm' and 'mail' are standard Debian base groups (GIDs 4 and 8).
@@ -41,3 +43,7 @@ ec2_users: []
 # Users to ensure are absent. Home directories are preserved so data can
 # be migrated or reviewed before permanent deletion.
 ec2_users_absent: []
+
+# Mode of every listed user's home directory. 0750 keeps other users out (Lynis HOME-9304) and is
+# what Debian's adduser sets on a new account. Set it to "" to leave existing modes alone.
+users_home_mode: "0750"

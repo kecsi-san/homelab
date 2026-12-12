@@ -1,0 +1,7 @@
+---
+# augenrules merges /etc/audit/rules.d/*.rules and loads the result; it reports an error and keeps
+# the old rules if a line does not parse.
+- name: Load audit rules
+  ansible.builtin.command: /usr/sbin/augenrules --load
+  become: true
+  changed_when: true

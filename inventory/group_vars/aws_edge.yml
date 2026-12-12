@@ -35,3 +35,35 @@ dkim_vault_sync: false
 duo_publickey_only_users:
   - nerymed
   - linuxbox
+
+# Lynis-driven hardening, decided on the legacy host on 2026-12-11 and applied here from the start.
+# Gated roles: configure_kernel-hardening (sysctl, blocked protocol modules) and setup_auditd.
+kernel_hardening_enabled: true
+auditd_enabled: true
+
+# setup_security-tools additions: debsums daily check, config file modes, root-only compilers.
+security_debsums_enabled: true
+security_file_modes:
+  - { path: /etc/crontab, mode: "0600" }
+  - { path: /etc/ssh/sshd_config, mode: "0600" }
+  - { path: /etc/cron.d, mode: "0700" }
+  - { path: /etc/cron.daily, mode: "0700" }
+  - { path: /etc/cron.hourly, mode: "0700" }
+  - { path: /etc/cron.weekly, mode: "0700" }
+  - { path: /etc/cron.monthly, mode: "0700" }
+# The compilers stay installed on purpose: DKMS rebuilds the xtables-addons GeoIP module on every kernel
+# update and runs as root. The paths follow the gcc version (check with `readlink -f /usr/bin/gcc`).
+security_statoverrides:
+  - { path: /usr/bin/x86_64-linux-gnu-gcc-14, mode: "0750" }
+  - { path: /usr/bin/x86_64-linux-gnu-g++-14, mode: "0750" }
+  - { path: /usr/bin/make, mode: "0750" }
+  - { path: /usr/bin/x86_64-linux-gnu-as, mode: "0750" }
+  - { path: /usr/bin/x86_64-linux-gnu-ld.bfd, mode: "0750" }
+# Deliberate Lynis deviations, so the suggestion list shows only what is still open.
+security_lynis_skip_tests:
+  - BOOT-5122  # GRUB password: no console access to an EC2 instance, SSM is the rescue path
+  - FILE-6310  # separate /var partition: one EBS volume, not worth the resize work
+  - AUTH-9286  # password ageing: password login is disabled, keys and Duo only
+  - KRNL-6000:net.ipv4.conf.all.forwarding  # kept for containers; set 0 in kernel_hardening_sysctl if none
+  - KRNL-6000:kernel.modules_disabled  # would break the DKMS GeoIP module after a kernel update
+  - KRNL-6000:kernel.unprivileged_bpf_disabled  # Debian sets 2, which is stricter than the 1 Lynis expects

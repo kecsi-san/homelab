@@ -1,0 +1,6 @@
+---
+# Loads only this role's file, so a bad value elsewhere in /etc/sysctl.d cannot block it.
+- name: Apply kernel hardening sysctl
+  ansible.builtin.command: /usr/sbin/sysctl -p /etc/sysctl.d/90-hardening.conf
+  become: true
+  changed_when: true

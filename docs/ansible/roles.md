@@ -120,7 +120,7 @@ Use `roles/role_template/` as a starting point when creating a new role.
 | `setup_longhorn` | Installs Longhorn distributed block storage via Helm | post-k8s.yml |
 | `setup_minimal` | Installs base APT packages; optional Homebrew base packages | k8s-nodes.yml, fileservers.yml, local-core.yml |
 | `setup_network-tools` | Installs network diagnostic tools (APT on Linux, Homebrew on macOS) | k8s-nodes.yml, fileservers.yml, local-core.yml |
-| `setup_security-tools` | fail2ban + rkhunter (APT), lynis (Cisofy repo), trivy (Homebrew); AIDE excluded on k8s-nodes.yml/fileservers.yml (too CPU/memory-heavy on dynamic/large storage) | k8s-nodes.yml, fileservers.yml, local-security.yml |
+| `setup_security-tools` | fail2ban + rkhunter (APT), lynis (Cisofy repo), trivy (Homebrew); AIDE excluded on k8s-nodes.yml/fileservers.yml (too CPU/memory-heavy on dynamic/large storage); opt-in debsums check, config file modes, root-only compilers via `dpkg-statoverride` and a Lynis profile with deliberate skips | k8s-nodes.yml, fileservers.yml, local-security.yml |
 | `setup_python-uv` | Installs uv CLI tools and Python library packages | local-core.yml |
 | `setup_k3s` | Single-node k3s local dev cluster (Linux native / macOS via k3d) | k3s.yml |
 | `setup_go-dev-tools` | go, gopls, golangci-lint via Homebrew; optional: delve, goreleaser, ko, air | local-dev.yml |
@@ -137,6 +137,8 @@ Use `roles/role_template/` as a starting point when creating a new role.
 | `setup_geoip` | Keeps `xt_geoip` firewall data fresh (xtables-addons DKMS, geoipupdate, `/etc/GeoIP.conf` from Vault `ec2/maxmind-geoip`, `.mmdb` → `/usr/share/xt_geoip` builder chained after geoipupdate); no firewall rules | ec2-core.yml |
 | `setup_firewall` | Host iptables firewall in its own chain: trusted sources, SSH allow-list, optional SSH country filter, static drops; boot-time unit, never flushes fail2ban/Docker chains | ec2-core.yml |
 | `setup_fail2ban` | fail2ban with a generated drop-in (ignore list, ban times, jails), config-tested before restart | ec2-core.yml |
+| `configure_kernel-hardening` | sysctl drop-in and blocked rare network protocol modules (`dccp`, `sctp`, `rds`, `tipc`), from a Lynis audit | ec2-core.yml |
+| `setup_auditd` | auditd with a small rule set (accounts, sudo, sshd config, module loading) | ec2-core.yml |
 | `configure_duo-ssh` | Migrates SSH MFA from `ForceCommand login_duo` to PAM-based `pam_duo.so`, scoped to sshd only via `/etc/pam.d/sshd` | ec2-core.yml |
 | `configure_ssh-hardening` | Codifies sshd connection/session hardening (`MaxAuthTries`, `PermitRootLogin no`, etc.) as a drop-in | ec2-core.yml |
 | `configure_postfix-smarthost` | Relays mail for selected recipient domains (the Microsoft consumer domains by default) through an authenticated smarthost, Amazon SES by default, and leaves all other mail on direct delivery; changes only the relay settings with `postconf -e`, keeps the host's own `transport_maps`, uses plain tasks instead of handlers; credentials from Vault `ec2/ses-relay`; gated by `postfix_smarthost_enabled` | ec2-smarthost.yml |

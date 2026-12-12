@@ -8,6 +8,7 @@ Creates and configures named system users on the EC2 edge node.
 - Deploys SSH authorized keys (additive; does not remove existing keys)
 - Sets passwords from an existing hash (`password_hash`) or a plaintext value in Vault hashed at apply time (defaults to locked `!` if neither is given)
 - Optionally pins the primary group's GID (`gid`)
+- Sets each home directory's mode (`users_home_mode`, default `0750`; a user can override it with `home_mode`)
 - Optionally removes users while preserving home directories for data migration
 
 ## Why UIDs must be pinned
@@ -41,6 +42,7 @@ Any group listed in `ec2_users[].groups` must already exist on the host; `ansibl
 |------------------|---------|-------------|
 | `ec2_users`      | `[]`    | List of user definitions (see below) |
 | `ec2_users_absent` | `[]`  | Usernames to remove (home preserved) |
+| `users_home_mode` | `0750` | Mode of every listed user's home directory (Lynis HOME-9304); `""` leaves existing modes alone |
 
 ### User definition fields
 
@@ -53,6 +55,8 @@ Any group listed in `ec2_users[].groups` must already exist on the host; `ansibl
 | `sudo`          | no       | If true, appends user to `sudo` group |
 | `shell`         | no       | Login shell (default: `/bin/bash`; use `/bin/false` for service accounts) |
 | `ssh_key`       | no       | SSH public key string; store in `secrets.yml` |
+| `home`          | no       | Home directory (default: `/home/<name>`) |
+| `home_mode`     | no       | Mode of this user's home directory, overriding `users_home_mode` |
 | `gid`           | no       | Numeric GID of the primary group. When set, the group `<name>` is created with this GID first and used as the user's primary group; needed when a migrated tree must keep its group ownership |
 | `password_hash` | no       | Existing crypt hash (for example copied from the old server's shadow file), stored in Vault; wins over `password`, keeps the task idempotent and lets users keep their passwords |
 | `password`      | no       | **Plaintext**: store in Vault (`ec2/users`), not `secrets.yml`; hashed by this role at apply time, never written to disk as plaintext; omit to lock the account |
