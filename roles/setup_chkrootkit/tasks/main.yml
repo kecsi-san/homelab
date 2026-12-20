@@ -1,0 +1,77 @@
+---
+- name: Install chkrootkit
+  ansible.builtin.apt:
+    name: "{{ chkrootkit_apt_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+  tags: [chkrootkit, security]
+
+# chkrootkit-daily sources this file on every run, so no handler or restart is needed.
+- name: Set the daily job options in /etc/chkrootkit/chkrootkit.conf
+  ansible.builtin.lineinfile:
+    path: /etc/chkrootkit/chkrootkit.conf
+    regexp: '^{{ item.key }}='
+    line: '{{ item.key }}="{{ item.value }}"'
+  loop:
+    - { key: RUN_DAILY, value: "{{ chkrootkit_run_daily | string | lower }}" }
+    - { key: RUN_DAILY_OPTS, value: "{{ chkrootkit_run_daily_opts }}" }
+    - { key: DIFF_MODE, value: "{{ chkrootkit_diff_mode | string | lower }}" }
+    - { key: MAILTO, value: "{{ chkrootkit_mailto }}" }
+  become: true
+  tags: [chkrootkit, security]
+
+- name: Write /etc/chkrootkit/chkrootkit.ignore
+  ansible.builtin.copy:
+    dest: /etc/chkrootkit/chkrootkit.ignore
+    content: "{{ chkrootkit_ignore_patterns | join('\n') }}\n"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: chkrootkit_ignore_patterns | length > 0
+  tags: [chkrootkit, security]
+
+# The package ships chkrootkit.timer. /etc/cron.daily/chkrootkit exits when systemd is running, so
+# the timer is the only thing that triggers the scan.
+- name: Enable the chkrootkit timer
+  ansible.builtin.systemd:
+    name: chkrootkit.timer
+    enabled: true
+    state: started
+  become: true
+  tags: [chkrootkit, security]
+
+- name: Check for an existing baseline
+  ansible.builtin.stat:
+    path: /var/log/chkrootkit/log.expected
+  register: chkrootkit_baseline
+  become: true
+  when: chkrootkit_seed_baseline | bool
+  tags: [chkrootkit, security]
+
+- name: Run the first scan
+  ansible.builtin.systemd:
+    name: chkrootkit.service
+    state: started
+  become: true
+  when:
+    - chkrootkit_seed_baseline | bool
+    - not chkrootkit_baseline.stat.exists
+  tags: [chkrootkit, security]
+
+- name: Save the first scan as the baseline
+  ansible.builtin.copy:
+    src: /var/log/chkrootkit/log.today
+    dest: /var/log/chkrootkit/log.expected
+    remote_src: true
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when:
+    - chkrootkit_seed_baseline | bool
+    - not chkrootkit_baseline.stat.exists
+    - not ansible_check_mode
+  tags: [chkrootkit, security]

@@ -1,0 +1,28 @@
+---
+# Master switch: playbooks only run this role when true.
+chkrootkit_enabled: false
+
+chkrootkit_apt_packages:
+  - chkrootkit
+
+# Keys written into /etc/chkrootkit/chkrootkit.conf (the file chkrootkit-daily sources). The values
+# are the Debian defaults, written explicitly so the daily mail behaviour is visible in the repo.
+chkrootkit_run_daily: true
+# Arguments for chkrootkit. Leave empty with chkrootkit_diff_mode true: the diff then shows context
+# around each change. "-q" is only for diff mode off.
+chkrootkit_run_daily_opts: ""
+# true mails a diff against /var/log/chkrootkit/log.expected, false mails the whole output daily.
+chkrootkit_diff_mode: true
+# Mail recipient (a local user or address). Empty prints to stdout, i.e. the journal under systemd.
+chkrootkit_mailto: root
+
+# Extended regexps, one per line, written to /etc/chkrootkit/chkrootkit.ignore. A matching line is
+# dropped from the output before it is compared with the baseline. Empty leaves the file alone.
+# Prefer the baseline for stable known false positives; use this for output that flips between runs,
+# and anchor each pattern, because it would also hide the same text if something else produced it.
+chkrootkit_ignore_patterns: []
+
+# Create the baseline (log.expected) when none exists: runs the scan once and copies the result.
+# Off by default on purpose: the baseline accepts whatever the first scan finds, so review that
+# output on a host you trust before turning this on. The first scan also sends one mail.
+chkrootkit_seed_baseline: false
