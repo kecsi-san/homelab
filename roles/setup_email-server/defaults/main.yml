@@ -1,6 +1,10 @@
 ---
 email_server_enabled: true
 
+# Purge Exim's leftover packages and config after Postfix is installed (Debian images may ship
+# Exim; installing Postfix removes it but keeps its config and init script)
+email_purge_exim4: true
+
 # Primary mail hostname — used for SMTP banner, Dovecot
 mail_hostname: "mail.{{ email_domains | first }}"
 

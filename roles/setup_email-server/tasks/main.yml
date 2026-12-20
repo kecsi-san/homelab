@@ -5,6 +5,21 @@
     state: present
   become: true
 
+# Installing Postfix removes Exim (the two conflict as MTA) but leaves its config and the
+# SysV init script, which systemd keeps turning into an "active (exited)" exim4.service.
+# Purge it after Postfix is in place, so Exim is never removed while it is the only MTA.
+- name: Purge the Exim packages Postfix replaced
+  ansible.builtin.apt:
+    name:
+      - exim4-base
+      - exim4-config
+      - exim4-daemon-light
+      - exim4-daemon-heavy
+    state: absent
+    purge: true
+  become: true
+  when: email_purge_exim4 | bool
+
 - name: Install a supplied TLS certificate
   ansible.builtin.import_tasks: tls.yml
   when: mail_tls_supplied | bool

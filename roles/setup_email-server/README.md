@@ -115,6 +115,7 @@ If the archive is down, the copy is deferred and retried by Postfix, and the rea
 
 | Variable | Default | Description |
 |---|---|---|
+| `email_purge_exim4` | `true` | Purge Exim's packages and config after Postfix is installed (Postfix replaces Exim but leaves its init script behind); set `false` on a host that really runs Exim |
 | `mail_hostname` | `mail.<first domain>` | SMTP banner (`myhostname`) |
 | `mail_cert_name` | `{{ mail_hostname }}` | TLS cert directory name under `certbot_cert_dir`: override to match the domain `setup_apache2`'s `apache_certs` actually issued a cert for (e.g. `l*.hu` covers `mail.l*.hu`) |
 | `email_domains` | *(required)* | List of domains to serve |
