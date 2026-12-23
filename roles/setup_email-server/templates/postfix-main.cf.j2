@@ -172,3 +172,15 @@ bounce_queue_lifetime = 3d
 # Limits
 message_size_limit = 52428800
 mailbox_size_limit = 0
+{% if postfix_smarthost_enabled | default(false) | bool %}
+
+# Relay for selected recipient domains. The maps come from configure_postfix-smarthost; these lines
+# repeat what it sets with postconf, so that a run of this role alone does not switch the relay off.
+{% set dir = postfix_smarthost_dir | default('/etc/postfix') %}
+transport_maps = hash:{{ dir }}/transport_smarthost
+smtp_sasl_password_maps = hash:{{ dir }}/sasl_passwd_smarthost
+smtp_tls_policy_maps = hash:{{ dir }}/tls_policy_smarthost
+smtp_tls_CAfile = {{ postfix_smarthost_ca_file | default('/etc/ssl/certs/ca-certificates.crt') }}
+smtp_sasl_auth_enable = yes
+smtp_sasl_tls_security_options = noanonymous
+{% endif %}

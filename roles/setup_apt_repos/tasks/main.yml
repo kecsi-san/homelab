@@ -384,6 +384,13 @@
 
 # Debian ships its own nodejs/npm/libnode packages — purge them so there's
 # no lingering distro-provided version sitting alongside NodeSource's.
+- name: Read the installed packages
+  ansible.builtin.package_facts:
+    manager: apt
+  when: apt_repo_nodesource and nodejs_apt_purge_distro_packages
+
+# Skipped when the installed nodejs already comes from NodeSource: the list includes "nodejs",
+# so purging would remove and reinstall it on every run.
 - name: Purge distro-packaged Node.js so NodeSource's package is unambiguous
   ansible.builtin.apt:
     name: "{{ nodejs_apt_distro_conflict_packages }}"
@@ -391,7 +398,9 @@
     purge: true
     autoremove: true
   become: true
-  when: apt_repo_nodesource and nodejs_apt_purge_distro_packages
+  when:
+    - apt_repo_nodesource and nodejs_apt_purge_distro_packages
+    - "'nodesource' not in (ansible_facts.packages.get('nodejs', [{}]) | first).get('version', '')"
 
 - name: Install Node.js from NodeSource
   ansible.builtin.apt:
