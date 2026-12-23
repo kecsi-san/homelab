@@ -170,7 +170,7 @@ Afterwards:
 - Terraform was brought into line the same day: `module "eip"` points at `module.ec2_edge` and `module "eip_edge"` is gone.
 - The `.com` and `.net` domains have no certificates or websites, as before; `aws_edge.yml` filters them out of the Vault lists.
 - The old host's address changed when it lost the Elastic IP, so reach it by its private address or SSM.
-- Add the `<d3>` acme-dns account to Vault `ec2/acme-dns` before its certificate is due (expires 2027-03-08), or it will not renew on the edge.
+- The `<d3>` acme-dns account is in Vault `ec2/acme-dns` since 2026-12-23, and a simulated renewal on the edge succeeded.
 
 ## Cleanup
 
