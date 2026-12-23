@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- fix(setup_email-server): purge the Exim packages Postfix replaces ([54a4009](https://github.com/kecsi-san/homelab/commit/54a4009e8a6af74ba8ee842e1dad7c7ea1fe5195) by Zoltan K).
 - fix(ssh-hardening): raise MaxSessions default to 10 so connection sharing works ([5dbb1db](https://github.com/kecsi-san/homelab/commit/5dbb1dba0b929862bc61bc3eacae2edaf402ad36) by Zoltan K).
 - fix(opencloud): log only status lines from 'init --diff', its diff output contains secrets ([878a2ea](https://github.com/kecsi-san/homelab/commit/878a2ea708f28698858eea873240a1c07d1e2cd8) by Zoltan K).
 - fix(opencloud): unset IDM_ADMIN_PASSWORD for 'init --diff' and fail the init container on errors ([ad85f6b](https://github.com/kecsi-san/homelab/commit/ad85f6b92852573651452b8636d4822fefdbe8aa) by Zoltan K).
