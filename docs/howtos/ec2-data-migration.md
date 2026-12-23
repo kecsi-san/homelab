@@ -157,13 +157,13 @@ eval $RSYNC $SRC:/etc/apache2/.htpasswd-dev /etc/apache2/
 aws ec2 associate-address --region eu-west-1 --allocation-id eipalloc-04ca5b61 --instance-id i-035140a1a06c72c46 --allow-reassociation
 ```
 
-The IPv6 address did not move. It is the old interface's primary IPv6 address, which AWS does not let you unassign. No DNS record changed: the old host refuses connections on that address, so clients fall back to IPv4. After the old instance is terminated, assign the same address to the edge interface:
+The IPv6 address did not move with it. It was the old interface's primary IPv6 address, which AWS does not let you unassign. The old instance was terminated through Terraform late on 2026-12-23 (both of its volumes were kept), and the address was then assigned to the edge interface:
 
 ```bash
 aws ec2 assign-ipv6-addresses --region eu-west-1 --network-interface-id eni-0330e92ba76fe2b2e --ipv6-addresses 2a05:d018:14b0:4300:57e0:111e:107d:9be2
 ```
 
-Rollback: associate the Elastic IP with the old instance again, then start Postfix, Dovecot, `dovecot.socket`, Vault and Apache on the old host. Mail that reached the edge in between has to be copied back.
+The running host did not pick the address up until `networkctl reconfigure ens5`.
 
 Afterwards:
 

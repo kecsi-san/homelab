@@ -68,6 +68,9 @@ resource "aws_instance" "this" {
   vpc_security_group_ids = [aws_security_group.this.id]
   iam_instance_profile   = var.iam_instance_profile
 
+  # Terminating takes a deliberate step: set this to false and apply, or turn it off in the console first.
+  disable_api_termination = true
+
   root_block_device {
     volume_type           = var.root_volume_type
     volume_size           = var.root_volume_size

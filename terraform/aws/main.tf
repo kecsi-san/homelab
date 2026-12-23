@@ -12,27 +12,6 @@ locals {
   }
 }
 
-module "ec2" {
-  source = "../modules/ec2"
-
-  vpc_id               = var.vpc_id
-  subnet_id            = var.subnet_id
-  key_pair_name        = var.key_pair_name
-  instance_type        = var.instance_type
-  iam_instance_profile = var.iam_instance_profile
-  ingress_rules        = local.ingress_rules
-  sg_name              = "homelab-edge"
-  instance_name        = "t3asmall.linuxbox.hu"
-
-  # Matches the real, imported layout of the 2016 instance — do not change.
-  root_volume_type      = "gp2"
-  root_volume_size      = 25
-  root_volume_encrypted = false
-  legacy_extra_volumes = {
-    "/dev/sdf" = { size = 32, type = "standard" }
-  }
-}
-
 module "eip" {
   source = "../modules/eip"
 
@@ -53,8 +32,7 @@ resource "aws_key_pair" "edge" {
   public_key = data.vault_kv_secret_v2.edge_ssh_bootstrap_public.data["public_key"]
 }
 
-# Phase 6 rebuild target — new instance built up alongside the legacy box,
-# cut over (EIP swap) once services + data migration are verified.
+# The edge node. It replaced the 2016 instance on 2026-12-23.
 module "ec2_edge" {
   source = "../modules/ec2"
 
