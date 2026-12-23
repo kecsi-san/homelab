@@ -134,6 +134,10 @@ sshd_hardening_max_sessions: 6
 # Relay Microsoft recipients through SES. Set here so that the mail role keeps the relay lines.
 postfix_smarthost_enabled: true
 
+# The TLSA records of the two DNSSEC-signed mail domains (_25._tcp.mail) pin this certificate's key.
+# If the key ever changes, update both records at the registrar.
+apache_certs_reuse_key: [linuxbox.hu]
+
 # Nothing scrapes the edge, and the exporter listens on every interface.
 minimal_excluded_packages: [prometheus-node-exporter]
 

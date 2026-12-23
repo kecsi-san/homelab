@@ -16,6 +16,10 @@
 #       extra_sans: [www.example.net]
 apache_certs: []
 
+# Certificates that must keep their private key across renewals, because something pins it: a DANE TLSA
+# "3 1 1" record for the mail server, for example. certbot otherwise creates a new key at each renewal.
+apache_certs_reuse_key: []
+
 # Vhost definitions. Each entry produces one .conf file in sites-available.
 #
 # Fields:

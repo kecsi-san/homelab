@@ -149,6 +149,20 @@
   tags:
     - certbot
 
+- name: Keep the private key across renewals for pinned certificates
+  community.general.ini_file:
+    path: "/etc/letsencrypt/renewal/{{ item }}.conf"
+    section: renewalparams
+    option: reuse_key
+    value: "True"
+    create: false
+    mode: "0644"
+  become: true
+  loop: "{{ apache_certs_reuse_key }}"
+  tags:
+    - apache2
+    - certbot
+
 - name: Install certbot renewal systemd timer
   ansible.builtin.systemd:
     name: certbot.timer

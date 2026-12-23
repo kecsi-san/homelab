@@ -169,6 +169,7 @@ Afterwards:
 
 - Terraform was brought into line the same day: `module "eip"` points at `module.ec2_edge` and `module "eip_edge"` is gone.
 - The `.com` and `.net` domains have no certificates or websites, as before; `aws_edge.yml` filters them out of the Vault lists.
+- Check the DANE `TLSA` records (`_25._tcp.mail`) of DNSSEC-signed domains against the key the new host serves. On 2026-12-23 the edge had newly issued certificates, so both records were stale for about three hours. They now match, and `apache_certs_reuse_key` keeps the key across renewals. When you copy certificates from the old host instead of issuing new ones, the records stay valid.
 - The old host's address changed when it lost the Elastic IP, so reach it by its private address or SSM.
 - The `<d3>` acme-dns account is in Vault `ec2/acme-dns` since 2026-12-23, and a simulated renewal on the edge succeeded.
 
