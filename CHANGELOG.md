@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- fix(edge): keep the SES relay lines and stop reinstalling Node.js ([fb86796](https://github.com/kecsi-san/homelab/commit/fb86796a9c894b11b9955ffeda660639deef2002) by Zoltan K).
 - fix(ec2-edge): name the imported plays for ansible-lint ([d0cd4e2](https://github.com/kecsi-san/homelab/commit/d0cd4e2483778f56e0fd69bc5a52ecdb7a6236a2) by Zoltan K).
 - fix(setup_email-server): purge the Exim packages Postfix replaces ([54a4009](https://github.com/kecsi-san/homelab/commit/54a4009e8a6af74ba8ee842e1dad7c7ea1fe5195) by Zoltan K).
 - fix(ssh-hardening): raise MaxSessions default to 10 so connection sharing works ([5dbb1db](https://github.com/kecsi-san/homelab/commit/5dbb1dba0b929862bc61bc3eacae2edaf402ad36) by Zoltan K).
