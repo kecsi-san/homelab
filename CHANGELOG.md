@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- fix(setup_apache2): keep the key of certificates that DANE records pin ([f2cea50](https://github.com/kecsi-san/homelab/commit/f2cea506aa98bf39c6c990b6061a5a5be695173d) by Zoltan K).
 - fix(edge): keep the node exporter off the edge instance ([1002159](https://github.com/kecsi-san/homelab/commit/100215909eb640c7c0198f0deedd917393e9ae33) by Zoltan K).
 - fix(edge): keep the SES relay lines and stop reinstalling Node.js ([fb86796](https://github.com/kecsi-san/homelab/commit/fb86796a9c894b11b9955ffeda660639deef2002) by Zoltan K).
 - fix(ec2-edge): name the imported plays for ansible-lint ([d0cd4e2](https://github.com/kecsi-san/homelab/commit/d0cd4e2483778f56e0fd69bc5a52ecdb7a6236a2) by Zoltan K).
