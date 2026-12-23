@@ -134,6 +134,9 @@ sshd_hardening_max_sessions: 6
 # Relay Microsoft recipients through SES. Set here so that the mail role keeps the relay lines.
 postfix_smarthost_enabled: true
 
+# Nothing scrapes the edge, and the exporter listens on every interface.
+minimal_excluded_packages: [prometheus-node-exporter]
+
 # Site build tools (ec2-web.yml).
 hugo_enabled: true
 nodejs_apt_enabled: true
