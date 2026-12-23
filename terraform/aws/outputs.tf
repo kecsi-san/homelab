@@ -19,8 +19,8 @@ output "route53_name_servers" {
 }
 
 output "ec2_edge_public_ip" {
-  description = "Temporary EIP of the new Phase 6 rebuild instance (edge.kecskemethy.net)"
-  value       = module.eip_edge.public_ip
+  description = "Production Elastic IP of the edge instance (edge.kecskemethy.net)"
+  value       = module.eip.public_ip
 }
 
 output "ec2_edge_instance_id" {

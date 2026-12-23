@@ -45,6 +45,14 @@ apache_certs: []
 #         - path: /remote/
 #           upstream: http://s3-bucket.s3-website.eu-west-1.amazonaws.com/remote/
 apache_vhosts: []
+# Per-vhost keys merged over apache_vhosts, by vhost name, for one host, without editing the shared
+# list: {"example.com": {docroot: /var/www/x}}. allow_encoded_slashes: true passes %2F through a
+# proxy_pass vhost unchanged (the Vault UI needs it for nested secrets).
+apache_vhost_overrides: {}
+# Vhosts one host serves on top of apache_vhosts, same format.
+apache_extra_vhosts: []
+# Extra groups for www-data, for sites whose files are readable by their owner's group only.
+apache_www_data_groups: []
 
 # OCSP stapling (global). Set to false for certificates without an OCSP URL, for example
 # Let's Encrypt (which no longer puts one in): with stapling on, Apache logs AH02218 and

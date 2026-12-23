@@ -170,3 +170,6 @@ todo.md*
 
 # Terraform plan files can contain sensitive values and go stale as soon as they are applied
 *.tfplan
+
+# Private per-host data (mail block/allow lists, Sieve scripts)
+inventory/files/

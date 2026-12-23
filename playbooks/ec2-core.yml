@@ -200,8 +200,9 @@
       ansible.builtin.import_role:
         name: setup_security-tools
       vars:
+        # No aide (dropped 2026-12-23): its daily full-filesystem hash is too heavy for this host;
+        # the role removes the package, timer and database when it is not listed.
         security_apt_packages:
-          - aide
           - fail2ban
           - rkhunter
         # No Homebrew on this headless server (decision 2026-11-15), so no brew tools.

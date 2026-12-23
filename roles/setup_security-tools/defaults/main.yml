@@ -1,7 +1,6 @@
 ---
 security_tools_enabled: true
 security_apt_packages:
-  - aide
   - fail2ban
   - rkhunter
 # Homebrew tools installed on every host that has Homebrew. Set to [] on hosts without it

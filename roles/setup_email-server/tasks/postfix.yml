@@ -8,6 +8,56 @@
   tags:
     - postfix
 
+- name: Deploy the optional block and allow lists
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ postfix_config_dir }}/{{ item.dest }}"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  loop:
+    - { src: "{{ postfix_reject_senders_src }}", dest: reject_domains }
+    - { src: "{{ postfix_mime_header_checks_src }}", dest: mime_header_checks.cf }
+  when: item.src | length > 0
+  notify: Reload postfix
+  tags:
+    - postfix
+
+- name: Deploy the optional access map
+  ansible.builtin.copy:
+    src: "{{ postfix_access_map_src }}"
+    dest: "{{ postfix_config_dir }}/access"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: postfix_access_map_src | length > 0
+  register: postfix_access_map
+  notify: Reload postfix
+  tags:
+    - postfix
+
+# A task, not a handler: main.cf must never point at a map that has not been compiled.
+- name: Compile the access map
+  ansible.builtin.command: postmap hash:{{ postfix_config_dir }}/access
+  become: true
+  when: postfix_access_map is changed
+  changed_when: true
+  tags:
+    - postfix
+
+- name: Copy the HELO reject table
+  ansible.builtin.copy:
+    src: "{{ postfix_helo_checks_src }}"
+    dest: "{{ postfix_config_dir }}/helo_checks"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: postfix_helo_checks_src | length > 0
+  notify: Reload postfix
+
 - name: Deploy Postfix main.cf
   ansible.builtin.template:
     src: postfix-main.cf.j2

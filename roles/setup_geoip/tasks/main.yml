@@ -42,7 +42,7 @@
 
 - name: Install GeoIP packages
   ansible.builtin.apt:
-    name: "{{ geoip_apt_packages + [geoip_kernel_headers_package] }}"
+    name: "{{ geoip_apt_packages + [geoip_kernel_headers_package, geoip_kernel_headers_meta_package] }}"
     state: present
     update_cache: true
     cache_valid_time: 3600

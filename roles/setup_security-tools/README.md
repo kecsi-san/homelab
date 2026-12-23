@@ -45,7 +45,7 @@ A compiler is needed wherever DKMS builds a module. The edge node's GeoIP firewa
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `security_apt_packages` | `[aide, fail2ban, rkhunter]` | APT packages to install |
+| `security_apt_packages` | `[fail2ban, rkhunter]` | APT packages to install |
 | `security_debsums_enabled` | `false` | Install debsums and set its cron check |
 | `security_debsums_cron_check` | `daily` | Value of `CRON_CHECK` in `/etc/default/debsums` |
 | `security_file_modes` | `[]` | `{path, mode}` entries, optionally `owner` and `group` |

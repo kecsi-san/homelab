@@ -36,7 +36,7 @@ module "ec2" {
 module "eip" {
   source = "../modules/eip"
 
-  instance_id = module.ec2.instance_id
+  instance_id = module.ec2_edge.instance_id
 }
 
 # SSH bootstrap keypair for the edge node — dedicated (not the shared legacy
@@ -87,21 +87,13 @@ module "ec2_edge" {
 
 # Temporary EIP for reachability during build-out; not the production
 # 52.48.130.44 address, which stays on the legacy instance until cutover.
-module "eip_edge" {
-  source = "../modules/eip"
-
-  instance_id = module.ec2_edge.instance_id
-  name        = "edge.kecskemethy.net"
-}
-
-# DNS name for the new edge instance while it is built out, pointing at its temporary Elastic IP.
-# The production names (apex, mail host) follow the production EIP at cutover, not this record.
+# The new instance's own host name. It shares the production address since the cutover on 2026-12-23.
 resource "aws_route53_record" "edge_a" {
   zone_id = module.route53.zone_ids["kecskemethy.net"]
   name    = "edge.kecskemethy.net"
   type    = "A"
   ttl     = 300
-  records = [module.eip_edge.public_ip]
+  records = [module.eip.public_ip]
 }
 
 # DKIM public keys are generated on the mail server (roles/setup_email-server)
@@ -147,12 +139,9 @@ module "s3" {
 
 # Writes inventory/aws_hosts after every apply so Ansible always has the current EIP.
 # This file is gitignored — it contains live IP addresses.
-# [aws] stays pointed solely at the production instance; existing ec2-*.yml
-# playbooks target that group, so they are unaffected by the rebuild instance.
-# The ec2-*.yml playbooks take the group from the ec2_target variable (default aws), so
-# target the new box explicitly:
-#   ansible-playbook -i inventory/aws_hosts -e ec2_target=aws_edge playbooks/ec2-prerequisite.yml
-#
+# The edge node holds the production address. [aws] (the legacy instance) is left empty on purpose:
+# it has no fixed public address any more, and the ec2-*.yml playbooks default to it, so a run without
+# -e ec2_target=aws_edge matches no host.
 # [aws_all:children] makes both groups inherit inventory/group_vars/aws_all.yml
 # (Vault-sourced ec2_users/apache_vhosts/mailbox_users/duo_*, the Duo PAM SSH-args
 # override, etckeeper, etc.) — without it, group_vars/aws_all.yml would only apply
@@ -161,10 +150,9 @@ module "s3" {
 resource "local_file" "ansible_inventory" {
   content = join("\n", [
     "[aws]",
-    "${module.eip.public_ip} ansible_user=${var.admin_user}",
     "",
     "[aws_edge]",
-    "${module.eip_edge.public_ip} ansible_user=${var.edge_ssh_user}",
+    "${module.eip.public_ip} ansible_user=${var.edge_ssh_user}",
     "",
     "[aws_all:children]",
     "aws",

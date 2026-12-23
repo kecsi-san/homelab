@@ -1,0 +1,13 @@
+---
+# Gate for playbooks that include the role.
+hugo_enabled: false
+
+# Pinned versions. Change each version together with its SHA-256.
+# Hugo: from the release's hugo_<version>_checksums.txt.
+hugo_version: "0.173.0"
+hugo_sha256: "17c51531540beee8f016686b9b17bc0d73b1870e1ba74a818c54598ab2fb13b6"
+
+# Dart Sass publishes no checksum file; take the digest from the GitHub release asset:
+#   gh api repos/sass/dart-sass/releases/tags/<version> -q '.assets[] | "\(.name) \(.digest)"'
+hugo_dart_sass_version: "1.102.0"
+hugo_dart_sass_sha256: "2a2ce6036f94534b39356252b1a3d4aa7879ab139c73bf62f7c9b5beafcfc367"

@@ -6,7 +6,7 @@
 
 - name: Install base packages
   ansible.builtin.package:
-    name: "{{ base_packages + compress_packages }}"
+    name: "{{ base_packages + compress_packages + minimal_extra_packages }}"
     state: present
     update_cache: true
   tags: minimal, always

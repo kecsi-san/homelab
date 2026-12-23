@@ -1,4 +1,5 @@
 # Managed by Ansible — do not edit manually
+compatibility_level = 3.6
 biff = no
 append_dot_mydomain = no
 disable_vrfy_command = yes
@@ -10,7 +11,11 @@ inet_interfaces = all
 {% if mail_mynetworks %}
 mynetworks = {{ mail_mynetworks | join(', ') }}
 {% endif %}
-inet_protocols = ipv4
+inet_protocols = {{ mail_inet_protocols }}
+{% if mail_inet_protocols != 'ipv4' %}
+# Send over IPv4 when both work: not every served domain has an AAAA record for its SPF "a mx".
+smtp_address_preference = ipv4
+{% endif %}
 
 # All served domains — local delivery to system users
 mydestination = $myhostname, localhost, localhost.localdomain{% for d in email_domains %}, {{ d }}, mail.{{ d }}{% endfor %}{% for d in mail_extra_destinations %}, {{ d }}{% endfor %}
@@ -94,6 +99,9 @@ smtpd_helo_restrictions =
     permit_mynetworks,
     permit_sasl_authenticated,
     check_helo_access hash:{{ postfix_config_dir }}/helo_access,
+{% if postfix_helo_checks_src | length > 0 %}
+    check_helo_access regexp:{{ postfix_config_dir }}/helo_checks,
+{% endif %}
     reject_invalid_helo_hostname,
     reject_non_fqdn_helo_hostname,
     reject_unknown_helo_hostname
@@ -101,7 +109,24 @@ smtpd_helo_restrictions =
 smtpd_sender_restrictions =
     permit_mynetworks,
     permit_sasl_authenticated,
-    reject_unknown_sender_domain
+    reject_unknown_sender_domain{% if postfix_access_map_src %},
+    check_sender_access hash:{{ postfix_config_dir }}/access{% endif %}{% if postfix_reject_senders_src %},
+    check_sender_access pcre:{{ postfix_config_dir }}/reject_domains{% endif %}
+
+{% if postfix_access_map_src %}
+
+# Client allow/block list (the same map is checked for senders above)
+smtpd_client_restrictions =
+    permit_mynetworks,
+    permit_sasl_authenticated,
+    reject_unauth_pipelining,
+    check_client_access hash:{{ postfix_config_dir }}/access
+{% endif %}
+{% if postfix_mime_header_checks_src %}
+
+# Reject dangerous attachment names
+mime_header_checks = pcre:{{ postfix_config_dir }}/mime_header_checks.cf
+{% endif %}
 
 smtpd_recipient_restrictions =
     reject_non_fqdn_recipient,

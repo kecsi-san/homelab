@@ -1,5 +1,7 @@
 ---
 install_base_packages: true
+# Packages one host or group needs on top of the base list.
+minimal_extra_packages: []
 install_brew_base_packages: true
 
 brew_base_packages:

@@ -1,0 +1,19 @@
+---
+# Everything on the edge instance, in order. Vault must be unsealed by hand after its first start.
+# nerymed's own site support lives in its private infra repo (ansible/edge-sites.yml); run it afterwards.
+# Usage: ansible-playbook -i inventory/aws_hosts playbooks/ec2-edge.yml
+- import_playbook: ec2-core.yml
+  vars:
+    ec2_target: aws_edge
+- import_playbook: ec2-web.yml
+  vars:
+    ec2_target: aws_edge
+- import_playbook: ec2-mail.yml
+  vars:
+    ec2_target: aws_edge
+- import_playbook: ec2-vault.yml
+  vars:
+    ec2_target: aws_edge
+- import_playbook: ec2-smarthost.yml
+  vars:
+    ec2_target: aws_edge

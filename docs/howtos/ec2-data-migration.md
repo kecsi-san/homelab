@@ -135,6 +135,43 @@ Order, taken from the tefl-com cutover:
 6. Test: first IMAP logins, an inbound message, an outbound message to a Gmail and a Microsoft address (SPF, DKIM and DMARC pass), Vault UI.
 7. Keep the old instance for 24 hours, then snapshot the `/srv` volume and terminate it.
 
+## Cutover (done 2026-12-23)
+
+The Elastic IP moved with the AWS CLI, because Terraform reads Vault, which was moving at the same time. `<d3>` is a third hosted domain that the legacy host serves.
+
+| What | ID |
+|------|----|
+| Old instance / interface | `i-04dba0d34a28a972d` / `eni-03e0ef3c96270741f` |
+| Edge instance / interface | `i-035140a1a06c72c46` / `eni-0330e92ba76fe2b2e` |
+| Production Elastic IP | `eipalloc-04ca5b61` (52.48.130.44) |
+| IPv6 address | `2a05:d018:14b0:4300:57e0:111e:107d:9be2` |
+
+```bash
+# Copy the <d3> certificate and the dev site's password file (on the edge, with the shorthand above)
+for p in live archive; do eval $RSYNC $SRC:/etc/letsencrypt/$p/<d3>/ /etc/letsencrypt/$p/<d3>/; done
+eval $RSYNC $SRC:/etc/letsencrypt/renewal/<d3>.conf /etc/letsencrypt/renewal/
+eval $RSYNC $SRC:/etc/apache2/.htpasswd-dev /etc/apache2/
+# then set edge_nerymed_files_copied: true in aws_edge.yml and rerun ec2-web.yml
+
+# Move the address (from the control node, after the final mirror)
+aws ec2 associate-address --region eu-west-1 --allocation-id eipalloc-04ca5b61 --instance-id i-035140a1a06c72c46 --allow-reassociation
+```
+
+The IPv6 address did not move. It is the old interface's primary IPv6 address, which AWS does not let you unassign. No DNS record changed: the old host refuses connections on that address, so clients fall back to IPv4. After the old instance is terminated, assign the same address to the edge interface:
+
+```bash
+aws ec2 assign-ipv6-addresses --region eu-west-1 --network-interface-id eni-0330e92ba76fe2b2e --ipv6-addresses 2a05:d018:14b0:4300:57e0:111e:107d:9be2
+```
+
+Rollback: associate the Elastic IP with the old instance again, then start Postfix, Dovecot, `dovecot.socket`, Vault and Apache on the old host. Mail that reached the edge in between has to be copied back.
+
+Afterwards:
+
+- Terraform was brought into line the same day: `module "eip"` points at `module.ec2_edge` and `module "eip_edge"` is gone.
+- The `.com` and `.net` domains have no certificates or websites, as before; `aws_edge.yml` filters them out of the Vault lists.
+- The old host's address changed when it lost the Elastic IP, so reach it by its private address or SSM.
+- Add the `<d3>` acme-dns account to Vault `ec2/acme-dns` before its certificate is due (expires 2027-03-08), or it will not renew on the edge.
+
 ## Cleanup
 
 - Delete `/root/.ssh/linuxbox-migrate*` on the edge and the matching line in `authorized_keys` on the old host.

@@ -28,7 +28,11 @@
 {% endif %}
 {% if vhost.proxy_pass is defined %}
     ProxyPreserveHost On
-    ProxyPass        / {{ vhost.proxy_pass }}
+{% if vhost.allow_encoded_slashes | default(false) %}
+    AllowEncodedSlashes NoDecode
+{% endif %}
+    ProxyPass        / {{ vhost.proxy_pass }}{% if vhost.allow_encoded_slashes | default(false) %} nocanon{% endif %}
+
     ProxyPassReverse / {{ vhost.proxy_pass }}
 {% else %}
     DocumentRoot {{ vhost.docroot | default('/var/www/' + vhost.name) }}

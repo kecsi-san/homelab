@@ -138,3 +138,17 @@ piler_archive_enabled: false
 piler_archive_address: ""        # required when enabled, for example archive@archive.example.com
 piler_archive_smtp_host: 127.0.0.1
 piler_archive_smtp_port: 2525
+
+# "ipv4", or "all" on a host with a public IPv6 address (with PTR and AAAA records).
+mail_inet_protocols: ipv4
+
+# --- Optional block and allow lists (files on the control node; "" = not used) ---
+# postfix_access_map_src: an access(5) source (OK/REJECT per client address, domain or sender);
+# checked for clients and senders, never for recipients, so it cannot open a relay.
+# postfix_reject_senders_src: a pcre table of sender addresses or domains to reject.
+# postfix_helo_checks_src: a regexp: table of HELO names to reject (checked after the helo_access exceptions).
+# postfix_mime_header_checks_src: a pcre mime_header_checks table (for example attachment names).
+postfix_helo_checks_src: ""
+postfix_access_map_src: ""
+postfix_reject_senders_src: ""
+postfix_mime_header_checks_src: ""

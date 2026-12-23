@@ -133,6 +133,10 @@ ec2-prerequisite target="aws":
 ec2-core target="aws":
     ansible-playbook -i inventory/aws_hosts -e ec2_target={{target}} playbooks/ec2-core.yml
 
+# The whole edge instance, all ec2 playbooks in order
+ec2-edge:
+    ansible-playbook -i inventory/aws_hosts playbooks/ec2-edge.yml
+
 # Web server (Apache2 + ModSecurity + ModEvasive + certbot) — run after ec2-core
 ec2-web target="aws":
     ansible-playbook -i inventory/aws_hosts -e ec2_target={{target}} playbooks/ec2-web.yml

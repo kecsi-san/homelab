@@ -15,3 +15,30 @@
       become: true
       tags:
         - apache2
+
+    # Site build tools for the GitHub Actions deploys.
+    - name: Add the NodeSource apt repository
+      ansible.builtin.import_role:
+        name: setup_apt_repos
+      become: true
+      when: nodejs_apt_enabled | default(false)
+      tags:
+        - nodejs
+
+    - name: Install Node.js
+      ansible.builtin.apt:
+        name: nodejs
+        state: present
+        update_cache: true
+      become: true
+      when: nodejs_apt_enabled | default(false)
+      tags:
+        - nodejs
+
+    - name: Install Hugo and Dart Sass
+      ansible.builtin.import_role:
+        name: setup_hugo
+      become: true
+      when: hugo_enabled | default(false)
+      tags:
+        - hugo

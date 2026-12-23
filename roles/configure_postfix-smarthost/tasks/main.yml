@@ -21,6 +21,13 @@
           must all be set (the credentials come from Vault, see docs/howtos/ses-relay.md)
       no_log: true
 
+    # Without the PLAIN/LOGIN plugins Postfix defers relayed mail with "No worthy mechs found".
+    - name: Install the SASL mechanism plugins
+      ansible.builtin.apt:
+        name: libsasl2-modules
+        state: present
+      when: ansible_facts['os_family'] == 'Debian'
+
     - name: Install the transport map
       ansible.builtin.template:
         src: transport.j2

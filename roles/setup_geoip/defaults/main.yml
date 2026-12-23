@@ -24,6 +24,10 @@ geoip_apt_packages:
   - geoipupdate
   - python3-maxminddb
 geoip_kernel_headers_package: "linux-headers-{{ ansible_facts['kernel'] }}"
+# The metapackage for the kernel flavour (for example linux-headers-cloud-amd64), so that a kernel
+# update brings its headers along. Without it DKMS cannot build the module for the new kernel and the
+# country rules fail after a reboot.
+geoip_kernel_headers_meta_package: "linux-headers-{{ ansible_facts['kernel'] | regex_replace('^[^-]+-', '') }}"
 
 # Where the build script reads/writes (must match the script's defaults and the
 # ReadWritePaths in xt-geoip-build.service).

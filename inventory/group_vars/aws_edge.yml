@@ -12,7 +12,7 @@ hostname_domain: kecskemethy.net
 # Left off until the first full ec2-core.yml run on this host has been checked: turn them on one
 # at a time, with --check --diff first, and keep an SSM session open when enabling the firewall.
 firewall_enabled: true
-fail2ban_enabled: false
+fail2ban_enabled: true
 geoip_enabled: true
 
 # SSH allowlist for GitHub-hosted runners (the deploy accounts below skip Duo, so this is what limits
@@ -67,3 +67,72 @@ security_lynis_skip_tests:
   - KRNL-6000:net.ipv4.conf.all.forwarding  # kept for containers; set 0 in kernel_hardening_sysctl if none
   - KRNL-6000:kernel.modules_disabled  # would break the DKMS GeoIP module after a kernel update
   - KRNL-6000:kernel.unprivileged_bpf_disabled  # Debian sets 2, which is stricter than the 1 Lynis expects
+
+# Parity with the legacy host's hand-built mail config (compared 2026-12-23). The files hold real
+# addresses, so they live in the gitignored inventory/files/aws_edge/ on the control node.
+postfix_access_map_src: "{{ inventory_dir }}/files/aws_edge/access"
+postfix_reject_senders_src: "{{ inventory_dir }}/files/aws_edge/reject_domains"
+postfix_mime_header_checks_src: "{{ inventory_dir }}/files/aws_edge/mime_header_checks.cf"
+# Replaces procmail delivery.
+email_sieve_enabled: true
+email_sieve_user_scripts:
+  kecsi: "{{ lookup('file', inventory_dir ~ '/files/aws_edge/kecsi.sieve') }}"
+
+# The Vault vhost list is older than the legacy host's config: the apex serves the Hugo site, and the
+# Vault UI needs encoded slashes passed through.
+apache_vhost_overrides:
+  linuxbox.hu: { docroot: /var/www/linuxbox.hu/hugo.linuxbox.hu/public }
+  vault.linuxbox.hu: { allow_encoded_slashes: true }
+  vault.kecskemethy.hu: { allow_encoded_slashes: true }
+  hugo.linuxbox.hu: { server_alias: [] }  # beta belongs to the Jekyll site
+
+# Sites the legacy host serves that the Vault list does not have. Some content is readable by kecsi's
+# group only.
+apache_www_data_groups: [kecsi]
+# The nerymed.hu vhosts need its certificate and /etc/apache2/.htpasswd-dev, both copied from the
+# legacy host during the migration: set this to true once they are on the edge.
+edge_nerymed_files_copied: true
+# The site definitions name third parties, so they live in the gitignored folder too.
+edge_private_sites: "{{ lookup('file', inventory_dir ~ '/files/aws_edge/sites.yml') | from_yaml }}"
+apache_extra_vhosts: "{{ edge_private_sites.edge_sites + (edge_private_sites.edge_nerymed_sites if edge_nerymed_files_copied | bool else []) }}"
+
+mail_inet_protocols: all
+postfix_helo_checks_src: "{{ inventory_dir }}/files/aws_edge/helo_checks"
+
+# IMAP only from Hungary, as on the legacy host, with exceptions read from the gitignored file.
+firewall_drop_sources: [213.176.26.0/24]
+firewall_extra_rules_v4: >-
+  {{ (lookup('file', inventory_dir ~ '/files/aws_edge/imap_allow').splitlines() | reject('match', '^#|^$')
+      | map('regex_replace', '^(.*)$', '-s \1 -p tcp -m tcp --dport 993 -j ACCEPT') | list)
+     + ['-p tcp -m geoip ! --source-country HU -m tcp --dport 993 -j DROP'] }}
+firewall_extra_rules_v6: ['-p tcp -m geoip ! --source-country HU -m tcp --dport 993 -j DROP']
+
+# The legacy host's jails. postfix "aggressive" also covers its custom flood filter.
+fail2ban_ignoreip: "{{ ['127.0.0.1/8', '::1'] + firewall_trusted_sources }}"
+fail2ban_bantime: 24h
+fail2ban_jails:
+  sshd: { enabled: true, maxretry: 3 }
+  postfix: { enabled: true, mode: aggressive, maxretry: 5, bantime: 6h }
+  postfix-sasl: { enabled: true, filter: "postfix[mode=auth]", port: "smtp,465,submission", maxretry: 5 }
+  dovecot: { enabled: true, maxretry: 3, banaction: iptables-allports }
+
+# The vim plugin loader and scripts that kecsi's copied ~/.vimrc expects.
+minimal_extra_packages: [vim-pathogen, vim-scripts]
+
+# Only the .hu domains have websites. The Vault lists also carry .com and .net entries, which the legacy
+# host never served and whose extra names (www, vault) have no DNS records, so Let's Encrypt rejects them.
+apache_vhosts: >-
+  {{ lookup('community.hashi_vault.vault_kv2_get', 'vhosts', **vault_ec2_lookup_args)['secret']['apache_vhosts']
+  | selectattr('name', 'search', '[.]hu$') | list }}
+apache_certs: >-
+  {{ lookup('community.hashi_vault.vault_kv2_get', 'vhosts', **vault_ec2_lookup_args)['secret']['apache_certs']
+  | selectattr('domain', 'search', '[.]hu$') | list }}
+
+# A shell or two plus Ansible over one shared connection; 2 made ssh fall back to new logins and Duo pushes.
+sshd_hardening_max_sessions: 6
+
+# Site build tools (ec2-web.yml).
+hugo_enabled: true
+nodejs_apt_enabled: true
+apt_repo_nodesource: true
+nodejs_apt_major_version: "26"

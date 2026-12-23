@@ -1,0 +1,45 @@
+---
+# Release packages for x86_64 Linux only.
+- name: Download the Hugo release package and verify its checksum
+  ansible.builtin.get_url:
+    url: "https://github.com/gohugoio/hugo/releases/download/v{{ hugo_version }}/hugo_{{ hugo_version }}_linux-amd64.deb"
+    dest: "/var/cache/apt/archives/hugo_{{ hugo_version }}_linux-amd64.deb"
+    checksum: "sha256:{{ hugo_sha256 }}"
+    mode: "0644"
+
+- name: Install Hugo
+  ansible.builtin.apt:
+    deb: "/var/cache/apt/archives/hugo_{{ hugo_version }}_linux-amd64.deb"
+    state: present
+
+- name: Create the Dart Sass directory
+  ansible.builtin.file:
+    path: "/opt/dart-sass-{{ hugo_dart_sass_version }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Download Dart Sass and verify its checksum
+  ansible.builtin.get_url:
+    url: "https://github.com/sass/dart-sass/releases/download/{{ hugo_dart_sass_version }}/dart-sass-{{ hugo_dart_sass_version }}-linux-x64.tar.gz"
+    dest: "/var/cache/apt/archives/dart-sass-{{ hugo_dart_sass_version }}-linux-x64.tar.gz"
+    checksum: "sha256:{{ hugo_dart_sass_sha256 }}"
+    mode: "0644"
+
+- name: Unpack Dart Sass
+  ansible.builtin.unarchive:
+    src: "/var/cache/apt/archives/dart-sass-{{ hugo_dart_sass_version }}-linux-x64.tar.gz"
+    dest: "/opt/dart-sass-{{ hugo_dart_sass_version }}"
+    remote_src: true
+    extra_opts: ["--strip-components=1"]
+    owner: root
+    group: root
+    creates: "/opt/dart-sass-{{ hugo_dart_sass_version }}/sass"
+
+# Hugo looks up `sass` on PATH.
+- name: Link sass onto PATH
+  ansible.builtin.file:
+    src: "/opt/dart-sass-{{ hugo_dart_sass_version }}/sass"
+    dest: /usr/local/bin/sass
+    state: link
