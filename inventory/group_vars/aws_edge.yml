@@ -35,6 +35,30 @@ dkim_vault_sync: false
 duo_publickey_only_users:
   - nerymed
   - linuxbox
+  - kecskemethy
+
+# Deploy account for the kecskemethy-sites repositories, added to the Vault user list. The key is a
+# public key; its private half is the repositories' EC2_SSH_KEY secret.
+edge_deploy_users:
+  - name: kecskemethy
+    uid: 1011
+    gid: 1011
+    comment: GitHub web site deployments (kecskemethy-sites, GitHub Actions)
+    ssh_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBNOFOxfFJuYyBZZtzdxkhic8YquDL68ua/hqwtk1tER github-actions-kecskemethy-sites"
+ec2_users: >-
+  {{ lookup('community.hashi_vault.vault_kv2_get', 'users', **vault_ec2_lookup_args)['secret']['ec2_users']
+  + edge_deploy_users }}
+
+# What that account deploys (playbooks/ec2-web.yml makes it the owner of these directories): each
+# repository is checked out under /usr/src and built into the site's public directory.
+web_deploy_user: kecskemethy
+web_deploy_dirs:
+  - /usr/src/github.com/kecskemethy-sites/kecskemethy.com
+  - /usr/src/github.com/kecskemethy-sites/kecskemethy.net
+  - /usr/src/github.com/kecskemethy-sites/kecskemethy.hu
+  - /var/www/kecskemethy.com/public
+  - /var/www/kecskemethy.net/public
+  - /var/www/kecskemethy.hu/public
 
 # Lynis-driven hardening, decided on the legacy host on 2026-12-11 and applied here from the start.
 # Gated roles: configure_kernel-hardening (sysctl, blocked protocol modules) and setup_auditd.

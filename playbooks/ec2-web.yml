@@ -16,6 +16,19 @@
       tags:
         - apache2
 
+    # Needs the account from ec2-core.yml (users tag).
+    - name: Give the deploy account its checkout and site directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ web_deploy_user }}"
+        group: "{{ web_deploy_user }}"
+        mode: "0755"
+      become: true
+      loop: "{{ web_deploy_dirs | default([]) }}"
+      tags:
+        - deploy
+
     # Site build tools for the GitHub Actions deploys.
     - name: Add the NodeSource apt repository
       ansible.builtin.import_role:
