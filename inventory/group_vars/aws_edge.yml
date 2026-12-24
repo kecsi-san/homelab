@@ -108,6 +108,8 @@ apache_vhost_overrides:
   linuxbox.hu: { docroot: /var/www/linuxbox.hu/hugo.linuxbox.hu/public }
   vault.linuxbox.hu: { allow_encoded_slashes: true }
   vault.kecskemethy.hu: { allow_encoded_slashes: true }
+  # Built by the kecskemethy-sites repository; the Vault entry still points at the old Jekyll output.
+  kecskemethy.hu: { docroot: /var/www/kecskemethy.hu/public, redirect_aliases: true }
   hugo.linuxbox.hu: { server_alias: [] }  # beta belongs to the Jekyll site
 
 # Sites the legacy host serves that the Vault list does not have. Some content is readable by kecsi's
