@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Fixed
 
+- fix(edge): use UID 1012 for the deploy account, ssm-user holds 1011 ([29eb18e](https://github.com/kecsi-san/homelab/commit/29eb18e25630359d8436bc862383a9bf403673a0) by Zoltan K).
 - fix(apache2): give new certificates a temporary port 80 vhost ([4a39f75](https://github.com/kecsi-san/homelab/commit/4a39f758f43d27617f03af0726867cdaec911f89) by Zoltan K).
 - fix(apache2): let check mode pass when enabling a new vhost ([bcae9fa](https://github.com/kecsi-san/homelab/commit/bcae9fa810cd5c0cd36959394ede2691d21d14f5) by Zoltan K).
 - fix(terraform): allow the mail server to send for the Route53 domains ([1ebe66f](https://github.com/kecsi-san/homelab/commit/1ebe66f74e76743bb6d9b3d2732dd5b8cc2de896) by Zoltan K).
