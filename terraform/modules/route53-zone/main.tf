@@ -45,7 +45,7 @@ resource "aws_route53_record" "spf" {
   name    = each.key
   type    = "TXT"
   ttl     = 86400
-  records = ["v=spf1 -all"]
+  records = ["v=spf1 mx -all"]
 }
 
 resource "aws_route53_record" "dmarc" {
@@ -55,7 +55,7 @@ resource "aws_route53_record" "dmarc" {
   name    = "_dmarc.${each.key}"
   type    = "TXT"
   ttl     = 86400
-  records = ["v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s;"]
+  records = ["v=DMARC1; p=reject; sp=reject; adkim=s; aspf=r; rua=mailto:postmaster@${each.key}"]
 }
 
 resource "aws_route53_record" "mail_a" {
