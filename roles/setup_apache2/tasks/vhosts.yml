@@ -61,6 +61,7 @@
     src: "/etc/apache2/sites-available/{{ item.name }}.conf"
     dest: "/etc/apache2/sites-enabled/{{ item.name }}.conf"
     state: link
+    force: "{{ ansible_check_mode }}"   # check mode does not create the source file
   become: true
   loop: "{{ apache_vhosts + apache_extra_vhosts }}"
   notify: Reload apache2
