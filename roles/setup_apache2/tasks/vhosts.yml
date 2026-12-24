@@ -3,7 +3,9 @@
 # and data copied from another host rely on them).
 - name: Look for existing docroot directories
   ansible.builtin.stat:
-    path: "{{ item.docroot | default('/var/www/' + item.name) }}"
+    path: "{{ vhost.docroot | default('/var/www/' + item.name) }}"
+  vars:
+    vhost: "{{ item | combine(apache_vhost_overrides.get(item.name, {})) }}"
   become: true
   loop: "{{ apache_vhosts + apache_extra_vhosts }}"
   loop_control:
