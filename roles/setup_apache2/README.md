@@ -21,6 +21,8 @@ Installs and configures Apache2 with TLS, ModSecurity, ModEvasive, and all vhost
 
 The role deploys a global ACME challenge conf (`letsencrypt-webroot.conf`) that serves `/.well-known/acme-challenge/` from `/var/www/letsencrypt/` for all vhosts, so the webroot method works even after the default site is disabled.
 
+A webroot certificate that does not exist yet also gets a temporary port 80 vhost, removed once the certificate is issued. Without it, a new name falls into Apache's first vhost, and that vhost's redirect or basic auth can fail the challenge.
+
 ### acme-dns wildcard certs: one-time setup
 
 `acme-dns` uses the free [acme-dns.io](https://auth.acme-dns.io) delegation service plus the standard [joohoi/acme-dns-certbot-hook](https://github.com/joohoi/acme-dns-certbot-hook) script (`files/acme-dns-auth.py`, vendored as-is, no secrets embedded; only `/etc/letsencrypt/acmedns.json`, which the role deploys from Vault, is sensitive). One-time steps, done outside Ansible:
