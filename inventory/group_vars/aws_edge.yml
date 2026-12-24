@@ -41,8 +41,8 @@ duo_publickey_only_users:
 # public key; its private half is the repositories' EC2_SSH_KEY secret.
 edge_deploy_users:
   - name: kecskemethy
-    uid: 1011
-    gid: 1011
+    uid: 1012
+    gid: 1012
     comment: GitHub web site deployments (kecskemethy-sites, GitHub Actions)
     ssh_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBNOFOxfFJuYyBZZtzdxkhic8YquDL68ua/hqwtk1tER github-actions-kecskemethy-sites"
 ec2_users: >-
