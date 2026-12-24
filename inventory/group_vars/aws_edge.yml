@@ -94,7 +94,26 @@ apache_www_data_groups: [kecsi]
 edge_nerymed_files_copied: true
 # The site definitions name third parties, so they live in the gitignored folder too.
 edge_private_sites: "{{ lookup('file', inventory_dir ~ '/files/aws_edge/sites.yml') | from_yaml }}"
-apache_extra_vhosts: "{{ edge_private_sites.edge_sites + (edge_private_sites.edge_nerymed_sites if edge_nerymed_files_copied | bool else []) }}"
+apache_extra_vhosts: >-
+  {{ edge_public_sites + edge_private_sites.edge_sites
+  + (edge_private_sites.edge_nerymed_sites if edge_nerymed_files_copied | bool else []) }}
+
+# Hugo sites on the bare domain, with www redirected to it. Certificates come from HTTP-01, so both
+# names need their DNS record (terraform/modules/route53-zone) before the first run.
+edge_public_sites:
+  - name: kecskemethy.com
+    server_alias: [www.kecskemethy.com]
+    redirect_aliases: true
+    ssl_cert_domain: kecskemethy.com
+    docroot: /var/www/kecskemethy.com/public
+  - name: kecskemethy.net
+    server_alias: [www.kecskemethy.net]
+    redirect_aliases: true
+    ssl_cert_domain: kecskemethy.net
+    docroot: /var/www/kecskemethy.net/public
+edge_public_certs:
+  - { domain: kecskemethy.com, extra_sans: [www.kecskemethy.com] }
+  - { domain: kecskemethy.net, extra_sans: [www.kecskemethy.net] }
 
 mail_inet_protocols: all
 postfix_helo_checks_src: "{{ inventory_dir }}/files/aws_edge/helo_checks"
@@ -119,14 +138,14 @@ fail2ban_jails:
 # The vim plugin loader and scripts that kecsi's copied ~/.vimrc expects.
 minimal_extra_packages: [vim-pathogen, vim-scripts]
 
-# Only the .hu domains have websites. The Vault lists also carry .com and .net entries, which the legacy
-# host never served and whose extra names (www, vault) have no DNS records, so Let's Encrypt rejects them.
+# From Vault, only the .hu entries. Its .com and .net entries are old (the legacy host never served them,
+# and vault.kecskemethy.com has no DNS record); those two sites are defined in edge_public_sites above.
 apache_vhosts: >-
   {{ lookup('community.hashi_vault.vault_kv2_get', 'vhosts', **vault_ec2_lookup_args)['secret']['apache_vhosts']
   | selectattr('name', 'search', '[.]hu$') | list }}
 apache_certs: >-
   {{ lookup('community.hashi_vault.vault_kv2_get', 'vhosts', **vault_ec2_lookup_args)['secret']['apache_certs']
-  | selectattr('domain', 'search', '[.]hu$') | list }}
+  | selectattr('domain', 'search', '[.]hu$') | list + edge_public_certs }}
 
 # A shell or two plus Ansible over one shared connection; 2 made ssh fall back to new logins and Duo pushes.
 sshd_hardening_max_sessions: 6

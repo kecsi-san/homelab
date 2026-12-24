@@ -10,9 +10,29 @@
 </VirtualHost>
 
 {% endif %}
+{% set redirect_aliases = vhost.redirect_aliases | default(false) and vhost.ssl | default(true) and vhost.server_alias | default([]) | length > 0 %}
+{% if redirect_aliases %}
+<VirtualHost *:443>
+    ServerName {{ vhost.server_alias | first }}
+{% if vhost.server_alias | length > 1 %}
+    ServerAlias {{ vhost.server_alias[1:] | join(' ') }}
+{% endif %}
+    ServerAdmin {{ vhost.server_admin | default(apache_server_admin) }}
+
+    SSLEngine on
+    SSLCertificateFile    {{ certbot_cert_dir }}/{{ vhost.ssl_cert_domain }}/fullchain.pem
+    SSLCertificateKeyFile {{ certbot_cert_dir }}/{{ vhost.ssl_cert_domain }}/privkey.pem
+    Include /etc/letsencrypt/options-ssl-apache.conf
+
+    Header always set Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+
+    Redirect permanent / https://{{ vhost.name }}/
+</VirtualHost>
+
+{% endif %}
 <VirtualHost *:{% if vhost.ssl | default(true) %}443{% else %}80{% endif %}>
     ServerName {{ vhost.name }}
-{% if vhost.server_alias is defined %}
+{% if vhost.server_alias is defined and not redirect_aliases %}
     ServerAlias {{ vhost.server_alias | join(' ') }}
 {% endif %}
     ServerAdmin {{ vhost.server_admin | default(apache_server_admin) }}

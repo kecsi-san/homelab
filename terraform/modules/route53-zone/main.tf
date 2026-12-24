@@ -28,6 +28,17 @@ resource "aws_route53_record" "apex_aaaa" {
   records = [var.mail_ipv6]
 }
 
+# www follows the apex for both A and AAAA; the web server redirects it to the bare domain.
+resource "aws_route53_record" "www_cname" {
+  for_each = toset(var.domains)
+
+  zone_id = aws_route53_zone.this[each.key].zone_id
+  name    = "www.${each.key}"
+  type    = "CNAME"
+  ttl     = 86400
+  records = [each.key]
+}
+
 resource "aws_route53_record" "mx" {
   for_each = toset(var.domains)
 

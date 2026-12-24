@@ -68,6 +68,7 @@ Defined in `inventory/group_vars/aws_all.yml`. Sensitive values (`acme_email`) i
 |-------|----------|-------------|
 | `name` | yes | ServerName |
 | `server_alias` | no | List of ServerAlias values |
+| `redirect_aliases` | no | `true` redirects the aliases to `name` over HTTPS too (default `false`: port 443 serves them like `name`) |
 | `server_admin` | no | Override admin email (falls back to `apache_server_admin`) |
 | `ssl` | no | `true` (default); port 80 redirects to HTTPS |
 | `ssl_cert_domain` | yes (if ssl) | Certbot cert dir name; typically the apex domain |
