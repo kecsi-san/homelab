@@ -120,6 +120,7 @@ Use `roles/role_template/` as a starting point when creating a new role.
 | `setup_longhorn` | Installs Longhorn distributed block storage via Helm | post-k8s.yml |
 | `setup_minimal` | Installs base APT packages; optional Homebrew base packages | k8s-nodes.yml, fileservers.yml, local-core.yml |
 | `setup_network-tools` | Installs network diagnostic tools (APT on Linux, Homebrew on macOS) | k8s-nodes.yml, fileservers.yml, local-core.yml |
+| `setup_monitoring-tools` | Local diagnostic tools (sysstat with history collection, nvme-cli) | ec2-core.yml |
 | `setup_security-tools` | fail2ban + rkhunter (APT), lynis (Cisofy repo), trivy (Homebrew); AIDE excluded on k8s-nodes.yml/fileservers.yml (too CPU/memory-heavy on dynamic/large storage); opt-in debsums check, config file modes, root-only compilers via `dpkg-statoverride` and a Lynis profile with deliberate skips | k8s-nodes.yml, fileservers.yml, local-security.yml |
 | `setup_python-uv` | Installs uv CLI tools and Python library packages | local-core.yml |
 | `setup_k3s` | Single-node k3s local dev cluster (Linux native / macOS via k3d) | k3s.yml |

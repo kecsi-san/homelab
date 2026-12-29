@@ -1,0 +1,9 @@
+---
+# Master switch: playbooks only run this role when true.
+monitoring_tools_enabled: false
+
+# Local diagnostic tools, per host or group. Add for example iotop-c or htop, or smartmontools on
+# physical hardware (there is nothing for it to read on a cloud instance).
+monitoring_tools_packages:
+  - sysstat
+  - nvme-cli

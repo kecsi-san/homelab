@@ -65,6 +65,9 @@ web_deploy_dirs:
 kernel_hardening_enabled: true
 auditd_enabled: true
 
+# setup_monitoring-tools: sysstat history (sar) and nvme-cli (maps NVMe devices to EBS volumes).
+monitoring_tools_enabled: true
+
 # setup_security-tools additions: debsums daily check, config file modes, root-only compilers.
 security_debsums_enabled: true
 security_file_modes:

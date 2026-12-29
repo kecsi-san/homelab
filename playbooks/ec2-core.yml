@@ -173,6 +173,14 @@
       tags:
         - network
 
+    - name: Setup monitoring tools
+      ansible.builtin.import_role:
+        name: setup_monitoring-tools
+      become: true
+      when: monitoring_tools_enabled | default(false)
+      tags:
+        - monitoring
+
     - name: Configure NTP
       ansible.builtin.import_role:
         name: configure_ntp

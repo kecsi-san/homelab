@@ -1,0 +1,40 @@
+---
+- name: Install monitoring tools
+  ansible.builtin.apt:
+    name: "{{ monitoring_tools_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+  tags: [monitoring]
+
+# In check mode on a host without sysstat yet, its file and units do not exist.
+- name: Check for the sysstat defaults file
+  ansible.builtin.stat:
+    path: /etc/default/sysstat
+  register: monitoring_tools_sysstat_default
+  tags: [monitoring]
+
+- name: Configure sysstat history collection
+  when:
+    - "'sysstat' in monitoring_tools_packages"
+    - monitoring_tools_sysstat_default.stat.exists or not ansible_check_mode
+  tags: [monitoring]
+  become: true
+  block:
+    # Debian installs sysstat with collection turned off.
+    - name: Enable sysstat data collection
+      ansible.builtin.lineinfile:
+        path: /etc/default/sysstat
+        regexp: '^ENABLED='
+        line: 'ENABLED="true"'
+
+    - name: Enable and start the sysstat service and timers
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      loop:
+        - sysstat.service
+        - sysstat-collect.timer
+        - sysstat-summary.timer
