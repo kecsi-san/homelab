@@ -91,6 +91,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Bug Fixes
 
+- declare the pre-delete finalizers ArgoCD 3.6 adds to longhorn ([d2f82b0](https://github.com/kecsi-san/homelab/commit/d2f82b017cf8a09d42d5980ffc9f2bebd8bbbe79) by Zoltan K).
 - apply vhost overrides when creating missing docroots ([39c1adb](https://github.com/kecsi-san/homelab/commit/39c1adb942298e733f3979db8166b4ce35119314) by Zoltan K).
 - use UID 1012 for the deploy account, ssm-user holds 1011 ([29eb18e](https://github.com/kecsi-san/homelab/commit/29eb18e25630359d8436bc862383a9bf403673a0) by Zoltan K).
 - give new certificates a temporary port 80 vhost ([4a39f75](https://github.com/kecsi-san/homelab/commit/4a39f758f43d27617f03af0726867cdaec911f89) by Zoltan K).
