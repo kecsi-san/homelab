@@ -64,8 +64,8 @@ Recurring maintenance, not one-off tasks; re-verify occasionally rather than che
   | ArgoCD chart | `setup_argocd` | 10.21.1 (v3.6.7); k3s still on 10.8.1 | 10.21.1 (v3.6.7) | `argoproj/argo-helm` |
   | longhornctl | `setup_longhorn` | 1.13.1 | should match the chart in `kube-gitops/k8s/apps/longhorn.yaml` (1.13.1) | `longhorn/cli` |
   | restic REST server | `setup_restic-rest-server` | 0.15.0 | 0.15.0 | `restic/rest-server` |
-  | Hugo | `setup_hugo` | 0.173.2 (not yet applied to the edge server) | 0.173.2 | `gohugoio/hugo` |
-  | Dart Sass | `setup_hugo` | 2.3.0 (not yet applied to the edge server) | 2.3.0 | `sass/dart-sass` |
+  | Hugo | `setup_hugo` | 0.173.2 | 0.173.2 | `gohugoio/hugo` |
+  | Dart Sass | `setup_hugo` | 2.3.0 | 2.3.0 | `sass/dart-sass` |
   | Piler | `setup_piler-docker` | 1.4.9 | 1.4.9 | `jsuto/piler` |
   | Piler's MariaDB, Manticore, memcached | `setup_piler-docker` | 12.0.2, 25.0.0, 1.6.45 | not checked | Docker Hub |
 
