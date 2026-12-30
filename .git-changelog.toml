@@ -1,0 +1,2 @@
+# The repo uses Conventional Commits; the default "basic" convention drops every feat: commit.
+convention = "conventional"
