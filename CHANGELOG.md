@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 <small>[Compare with latest](https://github.com/kecsi-san/homelab/compare/v0.3.0...HEAD)</small>
 
+### Bug Fixes
+
+- update pinned versions and make the new binaries take effect ([91c58c9](https://github.com/kecsi-san/homelab/commit/91c58c9cbcc2633cc7f49de1ba049154a34e295f) by Zoltan K).
+
 <!-- insertion marker -->
 ## [v0.3.0](https://github.com/kecsi-san/homelab/releases/tag/v0.3.0) - 2026-12-30
 
