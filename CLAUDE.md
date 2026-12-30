@@ -195,7 +195,7 @@ ansible-playbook --syntax-check playbooks/local-core.yml
 - `prerequisite.yml` — must run before `k8s-nodes.yml`; sets up SSH keys and passwordless sudo
 - `k8s.yml` / `reset-k8s.yml` — delegate entirely to the Kubespray collection
 - `pre-k8s.yml` — runs after `prerequisite.yml` and before `k8s.yml`; prepares nodes (etckeeper)
-- `post-k8s.yml` — runs after Kubernetes cluster is up; installs cluster-level tools (Longhorn, kube-extra, Traefik, Sealed Secrets, Headlamp) and the node-level auto-uncordon and image-prune timers
+- `post-k8s.yml` — runs after Kubernetes cluster is up; installs ArgoCD and bootstraps GitOps, sets up Longhorn node prerequisites and kube-extra (Traefik, Sealed Secrets and Headlamp come from ArgoCD), and the node-level auto-uncordon and image-prune timers
 - `post-k3s.yml` — runs after k3s install; installs ArgoCD then bootstraps GitOps (ArgoCD manages Traefik, Sealed Secrets, Headlamp via kube-gitops/k3s/)
 - `configure-router.yml` — localhost only; upserts MikroTik DNS records and NAT rules via `configure_mikrotik-router` role; **must run before `k8s.yml`** so kubeadm can resolve the API VIP hostname (`api.k8s.<domain>`) during cluster init; also run after changing Traefik LB IPs, domain config, or port forwards
 - `upgrade.yml` — OS package upgrades across all kube hosts
