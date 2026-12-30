@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 <!-- insertion marker -->
+## Unreleased
+
+<small>[Compare with latest](https://github.com/kecsi-san/homelab/compare/v0.3.0...HEAD)</small>
+
+<!-- insertion marker -->
 ## [v0.3.0](https://github.com/kecsi-san/homelab/releases/tag/v0.3.0) - 2026-12-30
 
 <small>[Compare with v0.2.0](https://github.com/kecsi-san/homelab/compare/v0.2.0...v0.3.0)</small>
