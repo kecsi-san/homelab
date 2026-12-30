@@ -54,7 +54,7 @@ Planned work, known issues, and ideas. Check here before starting a new session.
 
 Recurring maintenance, not one-off tasks; re-verify occasionally rather than checking off.
 
-- **Ansible-pinned versions (monthly)**: Renovate doesn't see these, so check them all once a month and bump what's behind. A bump deploys nothing until the matching playbook runs. Last checked 2026-12-30:
+- **Ansible-pinned versions (monthly)**: Renovate opens PRs for the ArgoCD chart, longhornctl, restic REST server, Hugo and Dart Sass (custom managers in `renovate.json`); check the others by hand once a month. A bump deploys nothing until the matching playbook runs, and Hugo and Dart Sass PRs also need their SHA-256 updated. Last checked 2026-12-30:
 
   | Pin | Where | Pinned | Latest | Releases |
   |---|---|---|---|---|
@@ -63,7 +63,7 @@ Recurring maintenance, not one-off tasks; re-verify occasionally rather than che
   | longhornctl | `setup_longhorn` | 1.11.0 | should match the chart in `kube-gitops/k8s/apps/longhorn.yaml` (1.13.0) | `longhorn/cli` |
   | restic REST server | `setup_restic-rest-server` | 0.14.0 | 0.15.0 | `restic/rest-server` |
   | Hugo | `setup_hugo` | 0.173.0 | 0.173.2 | `gohugoio/hugo` |
-  | Dart Sass | `setup_hugo` | 1.102.0 | 2.3.0 (major) | `sass/dart-sass` |
+  | Dart Sass | `setup_hugo` | 1.102.0 | 2.3.0 (major; builds the k*.hu blog with identical CSS) | `sass/dart-sass` |
   | Piler | `setup_piler-docker` | 1.4.9 | 1.4.9 | `jsuto/piler` |
   | Piler's MariaDB, Manticore, memcached | `setup_piler-docker` | 12.0.2, 25.0.0, 1.6.45 | not checked | Docker Hub |
 
