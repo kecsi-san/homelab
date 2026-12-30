@@ -4,6 +4,6 @@ install_longhorn_cli: true
 run_preflight_check: false
 install_longhorn: true
 
-longhorn_version: "1.11.0"
+longhorn_version: "1.13.1"
 longhorn_namespace: "longhorn-system"
 longhorn_helm_release_name: "longhorn"

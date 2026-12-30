@@ -18,6 +18,7 @@
     group: root
     remote_src: true
   become: true
+  notify: Restart rest-server
   tags: [restic-rest-server]
 
 - name: Create restic repos directory

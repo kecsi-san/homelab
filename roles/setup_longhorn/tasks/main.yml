@@ -22,23 +22,17 @@
   when: install_requirements and ansible_system == 'Linux'
   tags: longhorn
 
-- name: Check if longhornctl is already installed
-  ansible.builtin.command: which longhornctl
-  register: longhorncli_check
-  ignore_errors: true
-  changed_when: false
-  when: install_longhorn_cli
-  tags: longhorn
-
+# The checksum makes get_url replace an installed binary when longhorn_version changes.
 - name: Download longhornctl
   ansible.builtin.get_url:
     url: "https://github.com/longhorn/cli/releases/download/v{{ longhorn_version }}/longhornctl-{{ longhorncli_os }}-{{ longhorncli_arch }}"
+    checksum: "sha256:https://github.com/longhorn/cli/releases/download/v{{ longhorn_version }}/longhornctl-{{ longhorncli_os }}-{{ longhorncli_arch }}.sha256"
     dest: "{{ longhorncli_install_path }}"
     mode: "0755"
     owner: root
     group: root
   become: true
-  when: install_longhorn_cli and (longhorncli_check.rc | default(1)) != 0
+  when: install_longhorn_cli
   tags: longhorn
 
 - name: Run Longhorn preflight check
