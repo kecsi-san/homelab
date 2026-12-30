@@ -91,6 +91,29 @@
         "opencloudeu/opencloud"
       ],
       "allowedVersions": "/^9\\.1\\./"
+    },
+    {
+      "description": "Versions pinned in Ansible role defaults: merging deploys nothing.",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "commitMessagePrefix": "chore(ansible):",
+      "prBodyNotes": [
+        "Merging deploys nothing: run the playbook that includes the role."
+      ]
+    },
+    {
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchPackageNames": [
+        "gohugoio/hugo",
+        "sass/dart-sass"
+      ],
+      "prBodyNotes": [
+        "Update the matching SHA-256 in roles/setup_hugo/defaults/main.yml before merging, or the download fails.",
+        "Merging deploys nothing: run the playbook that includes the role."
+      ]
     }
   ],
   "kubernetes": {
@@ -98,5 +121,66 @@
       "/kube-gitops/k8s/.+\\.yaml/",
       "/kube-gitops/k3s/.+\\.yaml/"
     ]
-  }
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^roles/setup_argocd/defaults/main\\.yml$/"
+      ],
+      "matchStrings": [
+        "(^|\\n)argocd_chart_version: \"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "helm",
+      "depNameTemplate": "argo-cd",
+      "registryUrlTemplate": "https://argoproj.github.io/argo-helm"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^roles/setup_restic-rest-server/defaults/main\\.yml$/"
+      ],
+      "matchStrings": [
+        "(^|\\n)restic_rest_server_version: \"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "restic/rest-server",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^roles/setup_hugo/defaults/main\\.yml$/"
+      ],
+      "matchStrings": [
+        "(^|\\n)hugo_version: \"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "gohugoio/hugo",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^roles/setup_hugo/defaults/main\\.yml$/"
+      ],
+      "matchStrings": [
+        "(^|\\n)hugo_dart_sass_version: \"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "sass/dart-sass"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^roles/setup_longhorn/defaults/main\\.yml$/"
+      ],
+      "matchStrings": [
+        "(^|\\n)longhorn_version: \"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "longhorn/cli",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ]
 }
