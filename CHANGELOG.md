@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Features
 
+- manage cert-manager with ArgoCD, starting at v1.16.5 ([cd7c983](https://github.com/kecsi-san/homelab/commit/cd7c983473a3350dff1a090db369cd570e786775) by Zoltan K).
 - send-only SMTP accounts and Postfix relay client for fileservers ([34a59c1](https://github.com/kecsi-san/homelab/commit/34a59c15c9353c638b54026dbe82717c4fb419e0) by Zoltan K).
 - deploy bash aliases ([b5c7361](https://github.com/kecsi-san/homelab/commit/b5c73616ca8af4ce497b1271f514e26c10e372d7) by Zoltan K).
 - add rolling firmware update playbook ([50d4366](https://github.com/kecsi-san/homelab/commit/50d4366f5353b856f321c76ecb527f3162575b35) by Zoltan K).
