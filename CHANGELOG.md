@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Bug Fixes
 
+- don't prompt during brew-maintenance upgrade ([841624c](https://github.com/kecsi-san/homelab/commit/841624c2be6031e94f9fb784ccfacbb6e9072b80) by Zoltan K).
 - stop writing Language and XSession to AccountsService ([ce3d9bf](https://github.com/kecsi-san/homelab/commit/ce3d9bfd79bb215958055707afb4cc629b30e94a) by Zoltan K).
 - update pinned versions and make the new binaries take effect ([91c58c9](https://github.com/kecsi-san/homelab/commit/91c58c9cbcc2633cc7f49de1ba049154a34e295f) by Zoltan K).
 
