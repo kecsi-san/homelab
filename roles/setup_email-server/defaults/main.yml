@@ -152,3 +152,7 @@ postfix_helo_checks_src: ""
 postfix_access_map_src: ""
 postfix_reject_senders_src: ""
 postfix_mime_header_checks_src: ""
+
+# Accounts that may only send through the submission port (hosts behind a blocked port 25):
+# [{name: host1, password_hash: "$6$..."}]. Keep the hashes in Vault.
+mail_smtp_accounts: []

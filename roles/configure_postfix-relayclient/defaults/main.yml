@@ -1,0 +1,24 @@
+---
+# Gated off by default: the role changes how all of the host's outgoing mail is routed.
+postfix_relayclient_enabled: false
+
+# The host's mail name (myhostname and /etc/mailname). Use a name under a public domain: the
+# receiving server rejects sender domains that do not resolve. No default on purpose.
+postfix_relayclient_myhostname: ""
+
+# Where root's mail goes, written to /etc/aliases; "" leaves the file alone.
+postfix_relayclient_root_alias: ""
+
+# The relay (submission port, STARTTLS) and the account on it. No defaults on purpose:
+# the role fails early when they are empty. Keep the password in Vault.
+postfix_relayclient_host: ""
+postfix_relayclient_port: 587
+postfix_relayclient_username: ""
+postfix_relayclient_password: ""
+
+# Postfix compatibility level; check the COMPATIBILITY_README before raising it on a new host.
+postfix_relayclient_compatibility_level: "3.6"
+
+# Further names delivered locally, next to $myhostname.
+postfix_relayclient_local_names:
+  - localhost

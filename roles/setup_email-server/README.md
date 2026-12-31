@@ -125,6 +125,7 @@ If the archive is down, the copy is deferred and retried by Postfix, and the rea
 | `postscreen_dnsbl_threshold` | `3` | Score threshold to enforce block |
 | `mailbox_users` | `[]` | Users and their domains (see above) |
 | `mail_virtual_entries` | `{}` | Extra virtual map lines, verbatim: forwards to outside addresses, several targets, catch-alls, address to address |
+| `mail_smtp_accounts` | `[]` | Send-only accounts (`name`, `password_hash`) for hosts that relay through the submission port: system users with no login shell, home directory or mailbox address. Run alone with `-t smtp-accounts` |
 | `mail_extra_destinations` | `[]` | Extra names accepted as local domains, for example `www.example.com` |
 | `aliases_root` | `root` | System user who receives root's mail |
 | `extra_aliases` | `{}` | Additional aliases, e.g. `{fail2ban: alice, wiki: alice}` |

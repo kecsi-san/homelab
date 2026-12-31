@@ -1,0 +1,156 @@
+---
+# Clears Postfix's compatibility warnings. It needs no credentials and has its own tag.
+- name: Modernise old Postfix settings
+  when: postfix_relayclient_enabled | bool
+  become: true
+  tags:
+    - postfix-compat
+  block:
+    - name: Read the settings that cause warnings
+      ansible.builtin.command: /usr/sbin/postconf -n compatibility_level smtpd_use_tls smtpd_tls_security_level
+      register: postfix_relayclient_compat
+      changed_when: false
+      check_mode: false
+
+    - name: Replace smtpd_use_tls with smtpd_tls_security_level
+      ansible.builtin.command: "{{ item }}"
+      loop:
+        - /usr/sbin/postconf -e smtpd_tls_security_level=may
+        - /usr/sbin/postconf -X smtpd_use_tls
+      when: "'smtpd_use_tls = yes' in postfix_relayclient_compat.stdout_lines"
+      changed_when: true
+      register: postfix_relayclient_tls
+
+    - name: Set the compatibility level
+      ansible.builtin.command: "/usr/sbin/postconf -e compatibility_level={{ postfix_relayclient_compatibility_level }}"
+      when: >-
+        'compatibility_level = ' ~ postfix_relayclient_compatibility_level
+        not in postfix_relayclient_compat.stdout_lines
+      changed_when: true
+      register: postfix_relayclient_level
+
+    - name: Reload Postfix after the compatibility changes
+      ansible.builtin.service:
+        name: postfix
+        state: reloaded
+      when: postfix_relayclient_tls is changed or postfix_relayclient_level is changed
+
+# Sends all of this host's outgoing mail through an authenticated relay. It changes only the
+# relay settings, through `postconf -e`, and leaves the rest of main.cf alone.
+- name: Relay all outgoing mail through an authenticated server
+  when: postfix_relayclient_enabled | bool
+  become: true
+  block:
+    - name: Check the host name, relay and credentials are set
+      ansible.builtin.assert:
+        that:
+          - postfix_relayclient_myhostname | length > 0
+          - postfix_relayclient_host | length > 0
+          - postfix_relayclient_username | length > 0
+          - postfix_relayclient_password | length > 0
+        fail_msg: "postfix_relayclient_myhostname, _host, _username and _password must all be set"
+      no_log: true
+
+    - name: Check whether Postfix is already configured
+      ansible.builtin.stat:
+        path: /etc/postfix/main.cf
+      register: postfix_relayclient_main_cf
+
+    # Without an answer, a non-interactive install writes no main.cf.
+    - name: Preseed the Postfix installation
+      ansible.builtin.debconf:
+        name: postfix
+        question: "{{ item.question }}"
+        value: "{{ item.value }}"
+        vtype: "{{ item.vtype }}"
+      loop:
+        - { question: postfix/main_mailer_type, value: Internet Site, vtype: select }
+        - { question: postfix/mailname, value: "{{ postfix_relayclient_myhostname }}", vtype: string }
+      when: not postfix_relayclient_main_cf.stat.exists
+
+    - name: Install Postfix and the SASL mechanism plugins
+      ansible.builtin.apt:
+        name:
+          - postfix
+          - libsasl2-modules
+        state: present
+
+    - name: Set the mail name
+      ansible.builtin.copy:
+        content: "{{ postfix_relayclient_myhostname }}\n"
+        dest: /etc/mailname
+        owner: root
+        group: root
+        mode: "0644"
+      register: postfix_relayclient_mailname
+
+    - name: Forward root's mail
+      ansible.builtin.lineinfile:
+        path: /etc/aliases
+        regexp: '^root:'
+        line: "root: {{ postfix_relayclient_root_alias }}"
+        create: true
+        owner: root
+        group: root
+        mode: "0644"
+      when: postfix_relayclient_root_alias | length > 0
+      register: postfix_relayclient_aliases
+      no_log: true
+
+    - name: Rebuild the alias database
+      ansible.builtin.command: /usr/bin/newaliases
+      when: postfix_relayclient_aliases is changed
+      changed_when: true
+
+    - name: Install the SASL password file
+      ansible.builtin.copy:
+        content: >
+          [{{ postfix_relayclient_host }}]:{{ postfix_relayclient_port }}
+          {{ postfix_relayclient_username }}:{{ postfix_relayclient_password }}
+        dest: /etc/postfix/sasl_passwd
+        owner: root
+        group: root
+        mode: "0600"
+      register: postfix_relayclient_sasl
+      no_log: true
+
+    - name: Build the password map
+      ansible.builtin.command: postmap hash:/etc/postfix/sasl_passwd
+      when: postfix_relayclient_sasl is changed
+      changed_when: true
+
+    - name: Read the current settings
+      ansible.builtin.command: "/usr/sbin/postconf -h {{ item.key }}"
+      loop: "{{ postfix_relayclient_settings | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
+      register: postfix_relayclient_current
+      changed_when: false
+      check_mode: false
+
+    - name: Set the settings that differ
+      ansible.builtin.command:
+        argv:
+          - /usr/sbin/postconf
+          - -e
+          - "{{ item.item.key }} = {{ item.item.value }}"
+      loop: "{{ postfix_relayclient_current.results }}"
+      loop_control:
+        label: "{{ item.item.key }}"
+      when: item.stdout != item.item.value
+      changed_when: true
+      register: postfix_relayclient_changed
+
+    - name: Check the Postfix configuration
+      ansible.builtin.command: /usr/sbin/postfix check
+      changed_when: false
+
+    # A changed inet_protocols needs a restart, not a reload.
+    - name: Restart Postfix when anything changed
+      ansible.builtin.service:
+        name: postfix
+        state: restarted
+      when: >-
+        postfix_relayclient_sasl is changed
+        or postfix_relayclient_mailname is changed
+        or postfix_relayclient_changed is changed

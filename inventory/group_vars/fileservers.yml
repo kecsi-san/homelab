@@ -23,6 +23,28 @@ admin_full_name: !vault |
           6262336537326435370a666164653262623364626533636132393238626132386137663966366162
           6634
 
+# Outbound port 25 is blocked from the home network, so mail goes through the edge on 587.
+postfix_relayclient_enabled: true
+postfix_relayclient_myhostname: "{{ inventory_hostname }}.kecskemethy.org"
+postfix_relayclient_host: mail.linuxbox.hu
+postfix_relayclient_root_alias: !vault |
+          $ANSIBLE_VAULT;1.1;AES256
+          32373530336663353637616161396131383336613235623061353666393565393435366637323732
+          3638313565666262316332383432313164303266653565310a343035336235353865666433393534
+          61303662306262313161353161613166386263396466303061373533643035633938353066656263
+          3863656265613535380a396363373133373737353138346163343235366430663636616362653062
+          30343339356435393437353539356534323235373534633339616261393864646430
+postfix_relayclient_local_names:
+  - prolion.kinet.local
+  - localhost.kinet.local
+  - localhost
+vault_smtp_account: >-
+  {{ lookup('community.hashi_vault.vault_kv2_get', 'smtp-accounts/' ~ inventory_hostname,
+     url=vault_api_addr | default('https://vault.kecskemethy.hu'), engine_mount_point='ec2',
+     auth_method='approle', role_id=vault_ansible_role_id, secret_id=vault_ansible_secret_id)['secret'] }}
+postfix_relayclient_username: "{{ vault_smtp_account['username'] }}"
+postfix_relayclient_password: "{{ vault_smtp_account['password'] }}"
+
 nodejs_install_method: apt-nodesource
 # Pinned to 22 (not the newer 24) — thumbsup's locked better-sqlite3@11.0.0
 # (published 2024-05, ~1 month after Node 22's release) has no prebuilt

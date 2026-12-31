@@ -81,6 +81,12 @@
         - ntp
         - server
 
+    - name: Relay outgoing mail through the edge
+      ansible.builtin.import_role:
+        name: configure_postfix-relayclient
+      tags:
+        - mail-relay
+
     - name: Setup minimal packages
       ansible.builtin.import_role:
         name: setup_minimal

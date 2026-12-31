@@ -31,6 +31,11 @@ firewall_ssh_countries: [HU, GB]
 # migration. Turn the sync back on after the cutover if wanted.
 dkim_vault_sync: false
 
+# Send-only SMTP accounts, one Vault entry each (ec2/smtp-accounts/<name>).
+mail_smtp_accounts:
+  - name: prolion
+    password_hash: "{{ lookup('community.hashi_vault.vault_kv2_get', 'smtp-accounts/prolion', **vault_ec2_lookup_args)['secret']['password_hash'] }}"
+
 # Deploy accounts used by GitHub Actions to push site updates: key only, no Duo (same as the legacy host).
 duo_publickey_only_users:
   - nerymed

@@ -55,3 +55,8 @@
 
 - name: Configure OpenDMARC
   ansible.builtin.import_tasks: opendmarc.yml
+
+- name: Configure send-only SMTP accounts
+  ansible.builtin.import_tasks: smtp_accounts.yml
+  tags:
+    - smtp-accounts

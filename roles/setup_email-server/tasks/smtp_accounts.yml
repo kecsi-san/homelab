@@ -1,0 +1,27 @@
+---
+# Send-only SMTP accounts for hosts that relay through this server on the submission port.
+# Dovecot authenticates against PAM, so each one is a system user with no login shell and no
+# home directory. It gets no address and no mailbox entry.
+- name: Check the send-only account definitions
+  ansible.builtin.assert:
+    that:
+      - item.name | length > 0
+      - item.password_hash.startswith('$')
+    fail_msg: "each mail_smtp_accounts entry needs a name and a crypt(3) password_hash"
+  loop: "{{ mail_smtp_accounts }}"
+  no_log: true
+
+- name: Create the send-only SMTP accounts
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    password: "{{ item.password_hash }}"
+    comment: "SMTP submission only"
+    system: true
+    shell: /usr/sbin/nologin
+    home: /nonexistent
+    create_home: false
+  loop: "{{ mail_smtp_accounts }}"
+  loop_control:
+    label: "{{ item.name }}"
+  become: true
+  no_log: true
