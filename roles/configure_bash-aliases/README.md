@@ -1,7 +1,7 @@
 # configure_bash-aliases
 
 Deploys `~/.bash_aliases` (sourced automatically by the default `.bashrc`,
-already present on this workstation; no extra wiring needed). Migrated
+so no extra wiring is needed). Migrated
 from the old `../dotfiles` `.bash_aliases` (see homelab `TODO.md`
 "Dotfiles migration").
 
@@ -23,8 +23,8 @@ from the old `../dotfiles` `.bash_aliases` (see homelab `TODO.md`
 | `kn [namespace]` | Switch/show current `kubectl` namespace |
 | `apt-maintenance` | `apt update && upgrade && autoremove && autoclean` |
 | `brew-maintenance` | `brew update && upgrade && cleanup` (1-day max age) |
-| `ecr-login` | Docker login to this account's ECR registry (region: `bash_aliases_ecr_region`) |
-| `git-reset-author` | Amend the last commit to reset its author to the current git identity |
+| `ecr-login` | Docker login to this account's ECR registry (region: `bash_aliases_ecr_region`); only with `bash_aliases_workstation` |
+| `git-reset-author` | Amend the last commit to reset its author to the current git identity; only with `bash_aliases_workstation` |
 
 Deliberately **not** migrated: `alias k=kubectl`: already deployed by
 `setup_kube-extra`, would just be a duplicate/conflicting `blockinfile`
@@ -40,6 +40,7 @@ back to it; kept the live version rather than regressing it.
 | Variable | Default | Description |
 |----------|---------|--------------|
 | `bash_aliases_ecr_region` | `eu-west-1` | AWS region for the `ecr-login` alias |
+| `bash_aliases_workstation` | `true` | Adds `ecr-login` and `git-reset-author`. `k8s-nodes.yml` sets it to `false` |
 
 ## Usage
 

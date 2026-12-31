@@ -1,2 +1,4 @@
 ---
 bash_aliases_ecr_region: eu-west-1
+# ecr-login and git-reset-author; off on servers (no docker, no commits there)
+bash_aliases_workstation: true

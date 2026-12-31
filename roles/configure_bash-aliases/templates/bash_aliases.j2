@@ -8,5 +8,7 @@ alias kx='f() { [ "$1" ] && kubectl config use-context $1 || kubectl config curr
 alias kn='f() { [ "$1" ] && kubectl config set-context --current --namespace $1 || kubectl config view --minify | grep namespace | cut -d" " -f6 ; } ; f'
 alias apt-maintenance='sudo apt update && sudo apt -y upgrade && sudo apt autoremove && sudo apt autoclean'
 alias brew-maintenance='brew update && brew upgrade --yes && HOMEBREW_CLEANUP_MAX_AGE_DAYS=1 brew cleanup'
+{% if bash_aliases_workstation %}
 alias ecr-login='aws ecr get-login-password --region {{ bash_aliases_ecr_region }} | docker login --username AWS --password-stdin $(aws sts get-caller-identity | jq -r .Account).dkr.ecr.{{ bash_aliases_ecr_region }}.amazonaws.com'
 alias git-reset-author='git commit --amend --no-edit --reset-author'
+{% endif %}

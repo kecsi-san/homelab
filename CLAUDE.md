@@ -240,7 +240,7 @@ Quick-reference table below (kept in sync manually — see the Working Conventio
 | `setup_cloud-azure` | azure-cli via Homebrew; optional: azd, bicep, azcopy, kubelogin; wired into `local-cloud.yml` |
 | `setup_cloud-gcp` | google-cloud-sdk (gcloud/gsutil/bq) via Homebrew; optional: gke-gcloud-auth-plugin, cloud-sql-proxy; wired into `local-cloud.yml` |
 | `setup_k3s` | Single-node k3s cluster — native install (Linux) or k3d (macOS, via Homebrew); wired into `k3s.yml`; see Kubernetes Setup below |
-| `configure_bash-aliases` | Templates `~/.bash_aliases` (`eza`-based `ls`/`ll`/`l`/`la`, `alert`, `kx`/`kn`, `apt-maintenance`, `brew-maintenance`, `ecr-login`, `git-reset-author`); `k=kubectl` deliberately excluded, already owned by `setup_kube-extra` |
+| `configure_bash-aliases` | Templates `~/.bash_aliases` (`eza`-based `ls`/`ll`/`l`/`la`, `alert`, `kx`/`kn`, `apt-maintenance`, `brew-maintenance`, `ecr-login`, `git-reset-author`); `k=kubectl` deliberately excluded, already owned by `setup_kube-extra`; wired into `local-core.yml` and `k8s-nodes.yml` (there with `bash_aliases_workstation: false`, which drops `ecr-login` and `git-reset-author`) |
 | `configure_ssh-client` | Templates `~/.ssh/config` from Vault (`workstation/ssh-config/<machine>`, keyed by `ansible_hostname`); fetches only the specific keys that machine's config references from a shared pool (`workstation/ssh-keys/<key-name>`), not the whole pool; runs interactively via the human's own cached Vault session, no AppRole |
 | `configure_oh-my-posh` | Installs Pluto OMP theme; adds init block to `~/.bashrc`; wired into `k8s-nodes.yml` and `fileservers.yml` (both gated by `omp_enabled`) |
 | `configure_ssh` | Deploys SSH authorized key for `ansible_ssh_user`; wired into `k8s-nodes.yml` and `fileservers.yml` |
@@ -351,7 +351,7 @@ Tags enable selective role execution without running the full playbook:
 - `local-cloud.yml` tags: `iac`, `terraform`, `iac-extra`, `cloud`, `aws`, `azure`, `gcp`
 - `local-kube.yml` tags: `kube`, `kubernetes`, `cloudflared`, `kind`
 - `upgrade-local.yml` tags: `upgrade`, `apt`, `brew`, `uv`, `nodejs`
-- `k8s-nodes.yml` tags: `update`, `ssh`, `hosts`, `banner`, `fonts`, `omp`, `fzf`, `gitconfig`, `hibernation`, `ntp`
+- `k8s-nodes.yml` tags: `update`, `ssh`, `hosts`, `banner`, `fonts`, `omp`, `fzf`, `bash-aliases`, `gitconfig`, `hibernation`, `ntp`
 - `fileservers.yml` tags: `update`, `ssh`, `sudo`, `banner`, `etckeeper`, `gitconfig`, `ntp`, `minimal`, `network`, `security`, `omp`, `fzf`, `nodejs`
 
 Always tag new roles consistently so users can run them individually.

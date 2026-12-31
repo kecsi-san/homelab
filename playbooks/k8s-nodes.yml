@@ -183,6 +183,14 @@
         - desktop
         - personalise
 
+    - name: Configure bash aliases
+      ansible.builtin.import_role:
+        name: configure_bash-aliases
+      vars:
+        bash_aliases_workstation: false
+      tags:
+        - bash-aliases
+
     - name: Configure git
       ansible.builtin.import_role:
         name: configure_git
