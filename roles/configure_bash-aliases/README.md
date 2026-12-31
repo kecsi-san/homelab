@@ -30,7 +30,8 @@ Deliberately **not** migrated: `alias k=kubectl`: already deployed by
 `setup_kube-extra`, would just be a duplicate/conflicting `blockinfile`
 target if repeated here.
 
-`apt-maintenance` uses `apt -y upgrade` (non-interactive); this workstation's
+`apt-maintenance` uses `-y` on `upgrade` and `autoremove`, so it never stops to
+ask. For `upgrade`, this workstation's
 live `~/.bash_aliases` already had that refinement, which the source
 `../dotfiles/.bash_aliases` this role was templated from never had pushed
 back to it; kept the live version rather than regressing it.
