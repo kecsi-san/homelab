@@ -48,8 +48,8 @@ postfix_relayclient_password: "{{ vault_smtp_account['password'] }}"
 mdadm_monitor_enabled: true
 
 nodejs_install_method: apt-nodesource
-# Pinned to 22 (not the newer 24) — thumbsup's locked better-sqlite3@11.0.0
-# (published 2024-05, ~1 month after Node 22's release) has no prebuilt
+# Pinned to 22 (not the newer 24) — the better-sqlite3 that thumbsup installs
+# (9.6.0, checked 2026-12-31) has no prebuilt
 # binary for Node 24's ABI and fails to compile against Node 24's V8
 # headers (real source-level incompatibility, not a missing-build-tools
 # issue). Revisit once thumbsup/better-sqlite3 catch up, or if thumbsup's
