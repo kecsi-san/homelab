@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Bug Fixes
 
+- set kube_owner to root, required with Cilium by Kubespray 2.32 ([cf680f0](https://github.com/kecsi-san/homelab/commit/cf680f0e5c0d603f5cf2513c626680fdf3cfbffa) by Zoltan K).
 - don't prompt during apt autoremove ([89fa126](https://github.com/kecsi-san/homelab/commit/89fa12682eaacc3b648bdc0bcb3b4bfd2deab666) by Zoltan K).
 - don't prompt during brew-maintenance upgrade ([841624c](https://github.com/kecsi-san/homelab/commit/841624c2be6031e94f9fb784ccfacbb6e9072b80) by Zoltan K).
 - stop writing Language and XSession to AccountsService ([ce3d9bf](https://github.com/kecsi-san/homelab/commit/ce3d9bfd79bb215958055707afb4cc629b30e94a) by Zoltan K).
