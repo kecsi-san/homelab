@@ -109,7 +109,9 @@ ingress_alb_enabled: false
 # alb_ingress_aws_debug: "false"
 
 # Cert manager deployment
-cert_manager_enabled: true
+# Managed by ArgoCD (kube-gitops/k8s/apps/cert-manager.yaml). Kubespray only
+# bundles an old release and would reapply it over ArgoCD on every run.
+cert_manager_enabled: false
 # cert_manager_namespace: "cert-manager"
 # cert_manager_tolerations:
 #   - key: node-role.kubernetes.io/control-plane
