@@ -60,8 +60,8 @@
       "matchPackageNames": [
         "alpine/k8s"
       ],
-      "allowedVersions": "<1.36",
-      "description": "kubectl client must stay within one minor of the 1.35 cluster"
+      "allowedVersions": "<1.37",
+      "description": "kubectl client must stay within one minor of the 1.36 cluster"
     },
     {
       "matchPackageNames": [

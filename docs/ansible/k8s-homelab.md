@@ -25,7 +25,7 @@ using Kubespray, followed by a GitOps app stack managed by ArgoCD.
 
 | Cluster | Purpose | Nodes | Version |
 |---------|---------|-------|---------|
-| **homelab** | Bare-metal HA cluster | 3 control-plane + 1 worker | k8s v1.35.4 (Kubespray release-2.31) |
+| **homelab** | Bare-metal HA cluster | 3 control-plane + 1 worker | k8s v1.36.5 (Kubespray release-2.32) |
 | **local** | Local dev / experimentation | 1 node (WSL2) | k3s v1.34.6 |
 
 ### Traffic Flow
