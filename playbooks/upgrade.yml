@@ -19,3 +19,60 @@
       tags:
         - upgrade
         - brew
+
+# Separate play so the report comes once, after every host is upgraded.
+# Report only: never reboots and never installs firmware.
+- name: Report pending reboots and firmware updates
+  hosts: kube
+  become: false
+  gather_facts: false
+  remote_user: "{{ ansible_ssh_user }}"
+  tasks:
+    - name: Check for a pending reboot
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_required
+      tags:
+        - upgrade
+
+    - name: Reboot pending
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} needs a reboot"
+      when: reboot_required.stat.exists
+      tags:
+        - upgrade
+
+    # Exit code 2 means nothing to update. Metadata comes from fwupd-refresh.timer.
+    - name: Check for firmware updates
+      ansible.builtin.command:
+        cmd: fwupdmgr get-upgrades --json --no-metadata-check --no-unreported-check
+      register: firmware_check
+      become: true
+      changed_when: false
+      failed_when: false
+      check_mode: false
+      tags:
+        - upgrade
+        - firmware
+
+    - name: Firmware check did not work
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: firmware check failed: {{ firmware_check.stderr | default(firmware_check.msg) }}"
+      when: firmware_check.rc not in [0, 2]
+      tags:
+        - upgrade
+        - firmware
+
+    - name: Firmware update available
+      ansible.builtin.debug:
+        msg: >-
+          {{ inventory_hostname }}: {{ item.Name }} {{ item.Version | default('?') }} ->
+          {{ item.Releases[0].Version }} {{ item.Releases[0].Issues | default([]) | join(' ') }}
+      loop: >-
+        {{ (firmware_check.stdout | from_json).Devices | default([]) | selectattr('Releases', 'defined') | list
+           if firmware_check.stdout.startswith('{') else [] }}
+      loop_control:
+        label: "{{ item.Name }}"
+      tags:
+        - upgrade
+        - firmware

@@ -15,6 +15,7 @@
   register: brew_outdated
   become: false
   changed_when: false
+  check_mode: false
 
 # One task result per package, so a slow upgrade (gcc, python@*) shows progress
 # instead of a single silent `brew upgrade` that looks hung.
@@ -25,11 +26,38 @@
     HOMEBREW_NO_AUTO_UPDATE: "1"
     HOMEBREW_NO_ENV_HINTS: "1"
   loop: "{{ brew_outdated.stdout_lines }}"
+  # async cannot run in check mode, the poll would wait out the whole timeout
+  when: not ansible_check_mode
   register: brew_upgrade_result
   async: "{{ brew_upgrade_timeout }}"
   poll: 15
   become: false
   changed_when: "'Upgrading' in brew_upgrade_result.stdout or 'Upgrading' in brew_upgrade_result.stderr"
+
+- name: List outdated Homebrew casks
+  ansible.builtin.command:
+    cmd: "{{ brew_bin }} outdated --cask --quiet"
+  environment:
+    HOMEBREW_NO_AUTO_UPDATE: "1"
+  register: brew_outdated_casks
+  become: false
+  changed_when: false
+  check_mode: false
+
+- name: Upgrade outdated Homebrew casks one by one
+  ansible.builtin.command:
+    cmd: "{{ brew_bin }} upgrade --cask {{ item }}"
+  environment:
+    HOMEBREW_NO_AUTO_UPDATE: "1"
+    HOMEBREW_NO_ENV_HINTS: "1"
+  loop: "{{ brew_outdated_casks.stdout_lines }}"
+  # async cannot run in check mode, the poll would wait out the whole timeout
+  when: not ansible_check_mode
+  register: brew_cask_result
+  async: "{{ brew_upgrade_timeout }}"
+  poll: 15
+  become: false
+  changed_when: "'Upgrading' in brew_cask_result.stdout or 'Upgrading' in brew_cask_result.stderr"
 
 - name: Clean up old Homebrew versions
   ansible.builtin.command:

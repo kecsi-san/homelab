@@ -198,7 +198,7 @@ ansible-playbook --syntax-check playbooks/local-core.yml
 - `post-k8s.yml` — runs after Kubernetes cluster is up; installs ArgoCD and bootstraps GitOps, sets up Longhorn node prerequisites and kube-extra (Traefik, Sealed Secrets and Headlamp come from ArgoCD), and the node-level auto-uncordon and image-prune timers
 - `post-k3s.yml` — runs after k3s install; installs ArgoCD then bootstraps GitOps (ArgoCD manages Traefik, Sealed Secrets, Headlamp via kube-gitops/k3s/)
 - `configure-router.yml` — localhost only; upserts MikroTik DNS records and NAT rules via `configure_mikrotik-router` role; **must run before `k8s.yml`** so kubeadm can resolve the API VIP hostname (`api.k8s.<domain>`) during cluster init; also run after changing Traefik LB IPs, domain config, or port forwards
-- `upgrade.yml` — OS package upgrades across all kube hosts
+- `upgrade.yml` — OS and Homebrew package upgrades across all kube hosts, one at a time; ends by listing hosts with a pending reboot and waiting firmware updates (never reboots or flashes)
 - `shutdown-k8s.yml` — cordons all kube nodes, gracefully deletes every PVC-backed pod cluster-wide (`kubectl delete pod --wait`, so each pod's own `terminationGracePeriodSeconds` applies instead of the kubelet-capped shutdown budget), then powers off all nodes; primary defense against corrupting stateful workloads (Prometheus WAL, CNPG Postgres) on shutdown — `kubelet_shutdown_grace_period` is the fallback for shutdowns that bypass this
 - `uncordon-k8s.yml` — manual fallback companion to `shutdown-k8s.yml`; nodes normally auto-uncordon on their own a few minutes after boot via the `configure_k8s-auto-uncordon` systemd timer (see Roles Reference) — use this if you don't want to wait or the timer failed
 - `backup-nfs.yml` — targets hppd600g6; carves 100G LV from existing VG, formats ext4, mounts at `/backups`, exports via NFS to 192.168.1.0/25, installs restic REST server as a systemd service storing repos in `/backups/restic-repos/`
@@ -271,7 +271,7 @@ Quick-reference table below (kept in sync manually — see the Working Conventio
 | `setup_nodejs-dev-tools` | Node.js via nvm (multi-version, not a fixed brew formula), pnpm via Homebrew; optional brew + npm global packages |
 | `setup_rust-dev-tools` | rustup + stable toolchain (rustc, cargo, rustfmt, clippy); optional cargo tools |
 | `setup_vscode` | VS Code via apt (Linux) or Homebrew Cask (macOS); installs configured extensions; **`vscode_enabled: false` by default in `local-dev.yml`** — incomplete on WSL2, where VS Code runs on Windows, not Linux, so the extension-install step may not work as expected |
-| `upgrade_brew` | `brew update && upgrade && cleanup` — cross-platform (Linux/macOS brew paths via vars/os/) |
+| `upgrade_brew` | `brew update && upgrade && cleanup`, formulae and casks — cross-platform (Linux/macOS brew paths via vars/os/) |
 | `upgrade_python-uv` | `uv tool upgrade --all` + `uv pip install --upgrade` in devops venv |
 | `upgrade_nodejs` | Upgrades the nvm-managed Node.js version (`nvm install --reinstall-packages-from=current`) and global npm packages (`npm update -g`) |
 | `upload_fav_bgimages` | Copies wallpapers to `/usr/share/backgrounds/`; generates GNOME background picker XML |

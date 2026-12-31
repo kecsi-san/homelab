@@ -127,7 +127,7 @@ Use `roles/role_template/` as a starting point when creating a new role.
 | `setup_go-dev-tools` | go, gopls, golangci-lint via Homebrew; optional: delve, goreleaser, ko, air | local-dev.yml |
 | `setup_nodejs-dev-tools` | node, pnpm via Homebrew (macOS/nvm) or NodeSource apt repo (`nodejs_install_method: apt-nodesource`, root-owned servers); optional brew + npm global packages | local-dev.yml, fileservers.yml |
 | `setup_rust-dev-tools` | rustup + stable toolchain (rustc, cargo, rustfmt, clippy); optional cargo tools | local-dev.yml |
-| `upgrade_brew` | `brew update && upgrade && cleanup`, cross-platform (Linux/macOS brew paths via vars/os/) | upgrade.yml, upgrade-local.yml |
+| `upgrade_brew` | `brew update && upgrade && cleanup`, formulae and casks, cross-platform (Linux/macOS brew paths via vars/os/) | upgrade.yml, upgrade-local.yml |
 | `upgrade_python-uv` | `uv tool upgrade --all` + `uv pip install --upgrade` in devops venv | upgrade.yml, upgrade-local.yml |
 | `upload_fav_bgimages` | Copies wallpapers to `/usr/share/backgrounds/`; generates GNOME XML descriptor (Linux only) | k8s-nodes.yml |
 | `upload_profile_image` | Sets user profile picture: GNOME/GDM via AccountsService (Linux); macOS account picture via `dsimport`/`dscl`; source path set via `profile_image_src` | personalise.yml, k8s-nodes.yml |

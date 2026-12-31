@@ -8,7 +8,8 @@ Covers **Tier 2** of the tool management strategy. Companion to `debian_upgrade`
 
 1. `brew update`: fetches latest formulae and cask definitions
 2. `brew outdated`, then `brew upgrade <formula>` once per outdated formula, so each package is its own task result and slow ones (gcc, python) show progress
-3. `brew cleanup`: removes old versions (default: anything older than 1 day)
+3. `brew outdated --cask`, then `brew upgrade --cask <cask>` once per outdated cask
+4. `brew cleanup`: removes old versions (default: anything older than 1 day)
 
 ## Variables
 
