@@ -61,7 +61,7 @@ Recurring maintenance, not one-off tasks; re-verify occasionally rather than che
 
   | Pin | Where | Pinned | Latest | Releases |
   |---|---|---|---|---|
-  | Kubespray | `requirements.yml` | `release-2.32` | v2.32.0 | `kubernetes-sigs/kubespray` |
+  | Kubespray | `requirements.yml` | `release-2.32` | v2.32.1 | `kubernetes-sigs/kubespray` |
   | ArgoCD chart | `setup_argocd` | 10.21.1 (v3.6.7); k3s still on 10.8.1 | 10.21.1 (v3.6.7) | `argoproj/argo-helm` |
   | longhornctl | `setup_longhorn` | 1.13.1 | should match the chart in `kube-gitops/k8s/apps/longhorn.yaml` (1.13.1) | `longhorn/cli` |
   | restic REST server | `setup_restic-rest-server` | 0.15.0 | 0.15.0 | `restic/rest-server` |
@@ -159,6 +159,7 @@ Recurring maintenance, not one-off tasks; re-verify occasionally rather than che
 
 ## Done
 
+- [x] **cert-manager 1.15.3 to 1.22.0 on k8s, now managed by ArgoCD (2026-12-31)**: Kubespray had installed it and only bundles 1.15.3, which Renovate never saw. `kube-gitops/k8s/apps/cert-manager.yaml` took over the existing resources in place (the selectors matched the chart's), then went one minor version at a time. All 17 certificates stayed ready and none was re-issued. `cert_manager_enabled` is now `false` so Kubespray does not reapply the old release, and Renovate tracks the chart like k3s's. The app deliberately has no `resources-finalizer`. From 1.18 a certificate gets a new private key at each renewal. The `cert-manager` and `cert-manager-webhook` ConfigMaps Kubespray created are still in the namespace.
 - [x] **`prolion` system mail reaches the inbox again (2026-12-31)**: two causes. `mydestination` lacked `prolion.k*.org`, so mail to `root` bounced before the alias applied, and outbound port 25 is blocked upstream of the home router. `prolion` now relays through the edge on port 587 with its own send-only account (no shell, no home directory). An old `/etc/mdadm.conf` had also stopped the RAID monitor; a test alert arrived.
 - [x] **kecskemethy.com, .net and .hu published (2026-12-24)**: one Hugo repo per site in the `kecskemethy-sites` GitHub org (all private for now; `.hu` uses LoveIt and replaced the Jekyll starter). A push to `main` deploys through GitHub Actions as the `kecskemethy` account on the edge; `www` redirects to the bare domain.
 - [x] **`prometheus-node-exporter` on the edge instance (2026-12-23)**: `setup_minimal` installed it from its base list and it listened on `*:9100`. Purged from the edge, which now lists it in `minimal_excluded_packages`; kube nodes keep it for Prometheus.

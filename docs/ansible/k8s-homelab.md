@@ -83,6 +83,7 @@ ArgoCD manages all apps via an app-of-apps pattern. Root app: `kube-gitops/k8s/r
 |-----|-----------|---------|
 | traefik | traefik | Ingress controller; LoadBalancer IP 192.168.1.101 via kube-vip |
 | sealed-secrets | sealed-secrets | Encrypts secrets safe to commit |
+| cert-manager | cert-manager | Certificate controller (Helm chart) |
 | cert-manager-config | cert-manager | LE certs via DNS-01 challenge (Cloudflare API) |
 | argocd-config | argocd | CM/RBAC/OIDC config layered on the Ansible-installed ArgoCD; insecure mode (Traefik terminates TLS) |
 | longhorn | longhorn-system | Distributed block storage; default StorageClass |
