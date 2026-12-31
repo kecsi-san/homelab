@@ -34,8 +34,6 @@
     line: "{{ item }}"
   with_items:
     - '[User]'
-    - 'Language=en_GB'
-    - 'XSession={{ gdm_user }}'
     - 'Icon=/var/lib/AccountsService/icons/{{ gdm_user }}'
   become: true
   when: upload_profile_image and ansible_system == 'Linux'

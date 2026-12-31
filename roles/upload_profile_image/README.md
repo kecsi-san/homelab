@@ -7,7 +7,7 @@ Sets the user's GNOME/GDM profile picture on remote hosts.
 1. Copies `files/.face` to `~/.face` (used by GNOME and X11 applications)
 2. Copies the same image to `/var/lib/AccountsService/icons/{{ gdm_user }}`
 3. Ensures the AccountsService user config file exists
-4. Writes the user info block (`[User]`, `Language`, `XSession`, `Icon`) into the AccountsService config
+4. Writes `[User]` and `Icon` into the AccountsService config; it leaves the language and session settings alone
 
 ## Variables
 
