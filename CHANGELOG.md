@@ -12,10 +12,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Features
 
+- upgrade brew casks, report pending reboots and firmware ([d65b7c6](https://github.com/kecsi-san/homelab/commit/d65b7c6b822ebd2e00b5f408ff1ca6965334472b) by Zoltan K).
 - deploy bash aliases to kube hosts ([1391e5f](https://github.com/kecsi-san/homelab/commit/1391e5fbbafb087f0fce9e0e0f58916e7056bb91) by Zoltan K).
 
 ### Bug Fixes
 
+- don't prompt during apt autoremove ([89fa126](https://github.com/kecsi-san/homelab/commit/89fa12682eaacc3b648bdc0bcb3b4bfd2deab666) by Zoltan K).
 - don't prompt during brew-maintenance upgrade ([841624c](https://github.com/kecsi-san/homelab/commit/841624c2be6031e94f9fb784ccfacbb6e9072b80) by Zoltan K).
 - stop writing Language and XSession to AccountsService ([ce3d9bf](https://github.com/kecsi-san/homelab/commit/ce3d9bfd79bb215958055707afb4cc629b30e94a) by Zoltan K).
 - update pinned versions and make the new binaries take effect ([91c58c9](https://github.com/kecsi-san/homelab/commit/91c58c9cbcc2633cc7f49de1ba049154a34e295f) by Zoltan K).
