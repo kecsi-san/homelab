@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Features
 
+- deploy bash aliases ([b5c7361](https://github.com/kecsi-san/homelab/commit/b5c73616ca8af4ce497b1271f514e26c10e372d7) by Zoltan K).
 - add rolling firmware update playbook ([50d4366](https://github.com/kecsi-san/homelab/commit/50d4366f5353b856f321c76ecb527f3162575b35) by Zoltan K).
 - upgrade brew casks, report pending reboots and firmware ([d65b7c6](https://github.com/kecsi-san/homelab/commit/d65b7c6b822ebd2e00b5f408ff1ca6965334472b) by Zoltan K).
 - deploy bash aliases to kube hosts ([1391e5f](https://github.com/kecsi-san/homelab/commit/1391e5fbbafb087f0fce9e0e0f58916e7056bb91) by Zoltan K).
