@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 <small>[Compare with latest](https://github.com/kecsi-san/homelab/compare/v0.3.0...HEAD)</small>
 
+### Features
+
+- deploy bash aliases to kube hosts ([1391e5f](https://github.com/kecsi-san/homelab/commit/1391e5fbbafb087f0fce9e0e0f58916e7056bb91) by Zoltan K).
+
 ### Bug Fixes
 
 - don't prompt during brew-maintenance upgrade ([841624c](https://github.com/kecsi-san/homelab/commit/841624c2be6031e94f9fb784ccfacbb6e9072b80) by Zoltan K).
