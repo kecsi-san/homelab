@@ -148,6 +148,14 @@
         - desktop
         - personalise
 
+    - name: Configure bash aliases
+      ansible.builtin.import_role:
+        name: configure_bash-aliases
+      vars:
+        bash_aliases_workstation: false
+      tags:
+        - bash-aliases
+
     - name: Setup Node.js
       ansible.builtin.import_role:
         name: setup_nodejs-dev-tools

@@ -89,7 +89,7 @@ Use `roles/role_template/` as a starting point when creating a new role.
 | `configure_fzf` | Adds fzf shell integration to `~/.bashrc` | k8s-nodes.yml, fileservers.yml |
 | `configure_git` | Deploys `~/.gitconfig`; SSH-format commit signing (reuses `configure_ssh-client`'s key), disabled on remote k8s-nodes.yml/fileservers.yml runs | k8s-nodes.yml, fileservers.yml, local-core.yml, personalise.yml |
 | `configure_ssh-client` | Templates `~/.ssh/config` from Vault (`workstation/` mount); fetches only the keys a machine's config actually references | local-core.yml |
-| `configure_bash-aliases` | Templates `~/.bash_aliases` (`eza`-based ls family, `alert`, `kx`/`kn`, maintenance aliases, `ecr-login`, `git-reset-author`; the last two only on workstations) | local-core.yml, k8s-nodes.yml |
+| `configure_bash-aliases` | Templates `~/.bash_aliases` (`eza`-based ls family, `alert`, `kx`/`kn`, maintenance aliases, `ecr-login`, `git-reset-author`; the last two only on workstations) | local-core.yml, k8s-nodes.yml, fileservers.yml |
 | `configure_wsl2` | Templates full `/etc/wsl.conf`; WSL2-only, no-op elsewhere | local-core.yml |
 | `configure_mc-theme` | Downloads the gruvbox256 Midnight Commander skin | personalise.yml |
 | `configure_oh-my-posh` | Installs Pluto OMP theme and shell init | k8s-nodes.yml, fileservers.yml |
