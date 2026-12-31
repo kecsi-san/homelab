@@ -87,6 +87,12 @@
       tags:
         - mail-relay
 
+    - name: Monitor software RAID
+      ansible.builtin.import_role:
+        name: configure_mdadm-monitor
+      tags:
+        - mdadm
+
     - name: Setup minimal packages
       ansible.builtin.import_role:
         name: setup_minimal

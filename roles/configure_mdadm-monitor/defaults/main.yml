@@ -1,0 +1,6 @@
+---
+# Off by default: only hosts with software RAID should turn it on.
+mdadm_monitor_enabled: false
+
+# Where the array monitor sends its alerts.
+mdadm_monitor_mailaddr: root

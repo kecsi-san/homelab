@@ -1,0 +1,31 @@
+---
+# Makes sure md array alerts are actually sent. mdadm reads /etc/mdadm.conf in preference to
+# /etc/mdadm/mdadm.conf, so a leftover file without MAILADDR silently stops the monitor.
+- name: Monitor software RAID arrays
+  when: mdadm_monitor_enabled | bool
+  become: true
+  block:
+    - name: Check for a stale /etc/mdadm.conf
+      ansible.builtin.stat:
+        path: /etc/mdadm.conf
+      register: mdadm_monitor_stale
+
+    # Not removed automatically: it may hold the only ARRAY lines.
+    - name: Fail when /etc/mdadm.conf shadows the Debian configuration
+      ansible.builtin.assert:
+        that: not mdadm_monitor_stale.stat.exists
+        fail_msg: >-
+          /etc/mdadm.conf overrides /etc/mdadm/mdadm.conf. Move its ARRAY lines into the latter,
+          rename the old file and run update-initramfs -u.
+
+    - name: Set the alert address
+      ansible.builtin.lineinfile:
+        path: /etc/mdadm/mdadm.conf
+        regexp: '^MAILADDR\s'
+        line: "MAILADDR {{ mdadm_monitor_mailaddr }}"
+      register: mdadm_monitor_config
+
+    - name: Enable the array monitor
+      ansible.builtin.systemd:
+        name: mdmonitor.service
+        state: "{{ 'restarted' if mdadm_monitor_config is changed else 'started' }}"

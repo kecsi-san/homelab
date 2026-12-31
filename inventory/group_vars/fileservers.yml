@@ -45,6 +45,8 @@ vault_smtp_account: >-
 postfix_relayclient_username: "{{ vault_smtp_account['username'] }}"
 postfix_relayclient_password: "{{ vault_smtp_account['password'] }}"
 
+mdadm_monitor_enabled: true
+
 nodejs_install_method: apt-nodesource
 # Pinned to 22 (not the newer 24) — thumbsup's locked better-sqlite3@11.0.0
 # (published 2024-05, ~1 month after Node 22's release) has no prebuilt

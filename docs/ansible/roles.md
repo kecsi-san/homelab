@@ -92,6 +92,7 @@ Use `roles/role_template/` as a starting point when creating a new role.
 | `configure_bash-aliases` | Templates `~/.bash_aliases` (`eza`-based ls family, `alert`, `kx`/`kn`, maintenance aliases, `ecr-login`, `git-reset-author`; the last two only on workstations) | local-core.yml, k8s-nodes.yml, fileservers.yml |
 | `configure_wsl2` | Templates full `/etc/wsl.conf`; WSL2-only, no-op elsewhere | local-core.yml |
 | `configure_mc-theme` | Downloads the gruvbox256 Midnight Commander skin | personalise.yml |
+| `configure_mdadm-monitor` | Sets `MAILADDR` for software RAID and keeps `mdmonitor` running; fails if a leftover `/etc/mdadm.conf` overrides the Debian file; gated by `mdadm_monitor_enabled` (default false) | fileservers.yml |
 | `configure_oh-my-posh` | Installs Pluto OMP theme and shell init | k8s-nodes.yml, fileservers.yml |
 | `configure_ssh` | Deploys SSH authorized key | k8s-nodes.yml, fileservers.yml, prerequisite.yml |
 | `configure_sudo` | Configures passwordless sudo for `admin_user` | k8s-nodes.yml, fileservers.yml, local-security.yml, prerequisite.yml |

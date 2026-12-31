@@ -236,6 +236,7 @@ Quick-reference table below (kept in sync manually — see the Working Conventio
 | `configure_ntp` | Disables systemd-timesyncd; removes ntpsec first if present (they conflict with chrony; hosts upgraded in place from Debian 12 run ntpsec, gated by `ntp_remove_ntpsec`); installs chrony (Debian 13 dropped ntpd); configures MikroTik router as primary NTP + pool.ntp.org fallback; wired into `k8s-nodes.yml`, `fileservers.yml`, and `local-core.yml` (Linux only) with `ntp` tag |
 | `configure_wsl2` | Templates full `/etc/wsl.conf` (`[automount]`/`[network]`/`[interop]`/`[user]`/`[boot]`, incl. `systemd = true`); WSL2-only (`ansible_kernel` detection), no-op elsewhere; wired into `local-core.yml` |
 | `configure_mc-theme` | Downloads the gruvbox256 Midnight Commander skin to `~/.local/share/mc/skins/`; `mc` itself already installed by `setup_minimal`; wired into `personalise.yml` |
+| `configure_mdadm-monitor` | Sets `MAILADDR` for software RAID and keeps `mdmonitor` running; fails if a leftover `/etc/mdadm.conf` overrides the Debian file; gated by `mdadm_monitor_enabled` (default false); wired into `fileservers.yml` (`mdadm` tag) |
 | `configure_git` | Templates `~/.gitconfig`; SSH-format commit signing (`gpg.format = ssh`, reuses the `github.com` key from `configure_ssh-client`, which must run first) — disabled on remote `k8s-nodes.yml`/`fileservers.yml` runs where no signing key is deployed |
 | `setup_apt_repos` | Adds the Docker CE apt repo; installs `docker-ce` + compose plugin; adds `admin_user` to the `docker` group; wired into `local-core.yml` (`apt-repos`/`docker` tags) |
 | `setup_iac-terraform` | Installs terraform, terraform-docs, tflint via Homebrew (`hashicorp/tap`); trivy is a role default but omitted here (handled by `setup_security-tools`); wired into `local-cloud.yml` |
@@ -357,7 +358,7 @@ Tags enable selective role execution without running the full playbook:
 - `local-kube.yml` tags: `kube`, `kubernetes`, `cloudflared`, `kind`
 - `upgrade-local.yml` tags: `upgrade`, `apt`, `brew`, `uv`, `nodejs`
 - `k8s-nodes.yml` tags: `update`, `ssh`, `hosts`, `banner`, `fonts`, `omp`, `fzf`, `bash-aliases`, `gitconfig`, `hibernation`, `ntp`
-- `fileservers.yml` tags: `update`, `ssh`, `sudo`, `banner`, `etckeeper`, `gitconfig`, `ntp`, `minimal`, `network`, `security`, `omp`, `fzf`, `bash-aliases`, `mail-relay`, `nodejs`
+- `fileservers.yml` tags: `update`, `ssh`, `sudo`, `banner`, `etckeeper`, `gitconfig`, `ntp`, `minimal`, `network`, `security`, `omp`, `fzf`, `bash-aliases`, `mail-relay`, `mdadm`, `nodejs`
 
 Always tag new roles consistently so users can run them individually.
 
