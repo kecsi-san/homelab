@@ -89,6 +89,10 @@ post-k8s:
 upgrade:
     ansible-playbook playbooks/upgrade.yml
 
+# Rolling firmware update, one node at a time (target: bios or dbx), e.g. just firmware bios -l hped800g61
+firmware target *args:
+    ansible-playbook playbooks/firmware.yml -e firmware_target={{target}} {{args}}
+
 # ---- k3s (single-node local dev cluster) ----
 
 # Install k3s

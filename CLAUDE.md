@@ -108,6 +108,9 @@ ansible-playbook playbooks/configure-cloudflare.yml
 # OS upgrades on all kube group hosts
 ansible-playbook playbooks/upgrade.yml
 
+# Firmware updates on kube hosts, one node at a time with a confirmation each (bios or dbx; be near the machine for bios)
+ansible-playbook playbooks/firmware.yml -e firmware_target=bios -l hped800g61
+
 # The EC2 playbooks below target the legacy host by default (group `aws`). For the new Phase 6 instance add
 # `-e ec2_target=aws_edge` (or `just ec2-core aws_edge`); its own variables are in inventory/group_vars/aws_edge.yml
 # AWS EC2 edge node — first-time setup (passwordless sudo not yet configured)
@@ -199,6 +202,7 @@ ansible-playbook --syntax-check playbooks/local-core.yml
 - `post-k3s.yml` — runs after k3s install; installs ArgoCD then bootstraps GitOps (ArgoCD manages Traefik, Sealed Secrets, Headlamp via kube-gitops/k3s/)
 - `configure-router.yml` — localhost only; upserts MikroTik DNS records and NAT rules via `configure_mikrotik-router` role; **must run before `k8s.yml`** so kubeadm can resolve the API VIP hostname (`api.k8s.<domain>`) during cluster init; also run after changing Traefik LB IPs, domain config, or port forwards
 - `upgrade.yml` — OS and Homebrew package upgrades across all kube hosts, one at a time; ends by listing hosts with a pending reboot and waiting firmware updates (never reboots or flashes)
+- `firmware.yml` — rolling firmware update of the kube nodes (`-e firmware_target=bios|dbx`, no default): health gate (`playbooks/tasks/k8s-health.yml`), confirmation, cordon, wait for the CNPG primary to move, delete PVC pods, `fwupdmgr update`, reboot, verify version, uncordon; a failure stops the run
 - `shutdown-k8s.yml` — cordons all kube nodes, gracefully deletes every PVC-backed pod cluster-wide (`kubectl delete pod --wait`, so each pod's own `terminationGracePeriodSeconds` applies instead of the kubelet-capped shutdown budget), then powers off all nodes; primary defense against corrupting stateful workloads (Prometheus WAL, CNPG Postgres) on shutdown — `kubelet_shutdown_grace_period` is the fallback for shutdowns that bypass this
 - `uncordon-k8s.yml` — manual fallback companion to `shutdown-k8s.yml`; nodes normally auto-uncordon on their own a few minutes after boot via the `configure_k8s-auto-uncordon` systemd timer (see Roles Reference) — use this if you don't want to wait or the timer failed
 - `backup-nfs.yml` — targets hppd600g6; carves 100G LV from existing VG, formats ext4, mounts at `/backups`, exports via NFS to 192.168.1.0/25, installs restic REST server as a systemd service storing repos in `/backups/restic-repos/`

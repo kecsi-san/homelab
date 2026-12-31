@@ -1,0 +1,55 @@
+---
+# Read-only cluster health gate for firmware.yml. Retries for
+# health_retries * 20s, then fails.
+- name: Wait until every node is Ready and schedulable
+  ansible.builtin.command: kubectl --kubeconfig {{ kubeconfig }} get nodes -o json
+  register: health_nodes
+  delegate_to: localhost
+  become: false
+  changed_when: false
+  until: >-
+    (health_nodes.stdout | from_json)['items'] | rejectattr('spec.unschedulable', 'defined') | list | length
+    == groups['kube'] | length
+    and (health_nodes.stdout | from_json)['items'] | map(attribute='status.conditions') | flatten
+    | selectattr('type', 'eq', 'Ready') | selectattr('status', 'eq', 'True') | list | length == groups['kube'] | length
+  retries: "{{ health_retries }}"
+  delay: 20
+
+- name: Wait until every attached Longhorn volume is healthy
+  ansible.builtin.command: >
+    kubectl --kubeconfig {{ kubeconfig }} get volumes.longhorn.io -n longhorn-system -o json
+  register: health_volumes
+  delegate_to: localhost
+  become: false
+  changed_when: false
+  until: >-
+    (health_volumes.stdout | from_json)['items'] | selectattr('status.state', 'eq', 'attached')
+    | rejectattr('status.robustness', 'eq', 'healthy') | list | length == 0
+  retries: "{{ health_retries }}"
+  delay: 20
+
+- name: Wait until every PostgreSQL instance is ready
+  ansible.builtin.command: >
+    kubectl --kubeconfig {{ kubeconfig }} get clusters.postgresql.cnpg.io -n postgres postgres -o json
+  register: health_pg
+  delegate_to: localhost
+  become: false
+  changed_when: false
+  until: >-
+    (health_pg.stdout | from_json).status.readyInstances | default(0)
+    == (health_pg.stdout | from_json).spec.instances
+  retries: "{{ health_retries }}"
+  delay: 20
+
+- name: Wait until every PostgreSQL replica is streaming
+  ansible.builtin.command: >
+    kubectl --kubeconfig {{ kubeconfig }} exec -n postgres
+    {{ (health_pg.stdout | from_json).status.currentPrimary }} -c postgres --
+    psql -tAc "select count(*) from pg_stat_replication where state = 'streaming'"
+  register: health_streaming
+  delegate_to: localhost
+  become: false
+  changed_when: false
+  until: health_streaming.stdout | int >= (health_pg.stdout | from_json).spec.instances - 1
+  retries: "{{ health_retries }}"
+  delay: 20

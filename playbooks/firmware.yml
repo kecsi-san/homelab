@@ -1,0 +1,193 @@
+---
+# Rolling firmware update of the kube nodes, one at a time, with a confirmation
+# per node. Deliberately separate from upgrade.yml: a flash cannot be undone.
+#
+#   ansible-playbook playbooks/firmware.yml -e firmware_target=bios -l hped800g61
+#   ansible-playbook playbooks/firmware.yml -e firmware_target=dbx
+#
+# For a BIOS update be near the machine with a screen and keyboard. A firmware
+# prompt at boot is invisible to Ansible. Afterwards check boot order and
+# power-on-after-power-loss in the BIOS setup.
+#
+# A failure stops the whole run and can leave the node cordoned.
+
+- name: Update firmware node by node
+  hosts: kube
+  serial: 1
+  any_errors_fatal: true
+  gather_facts: false
+  become: false
+  remote_user: "{{ ansible_ssh_user }}"
+  vars:
+    kubeconfig: "{{ lookup('ansible.builtin.env', 'HOME') }}/.kube/k8s.yaml"
+    firmware_plugins:
+      bios: uefi_capsule
+      dbx: uefi_dbx
+  tasks:
+    - name: Require an explicit firmware target
+      ansible.builtin.assert:
+        that: firmware_target | default('') in firmware_plugins
+        fail_msg: "Pass -e firmware_target=bios or -e firmware_target=dbx"
+
+    # Exit code 2 means nothing to update
+    - name: List available firmware updates
+      ansible.builtin.command: fwupdmgr get-upgrades --json --no-metadata-check --no-unreported-check
+      register: firmware_upgrades
+      become: true
+      changed_when: false
+      failed_when: firmware_upgrades.rc not in [0, 2]
+
+    - name: Pick the device to update
+      ansible.builtin.set_fact:
+        firmware_devices: >-
+          {{ (firmware_upgrades.stdout | from_json).Devices | default([])
+             | selectattr('Plugin', 'defined') | selectattr('Plugin', 'eq', firmware_plugins[firmware_target])
+             | selectattr('Releases', 'defined') | list
+             if firmware_upgrades.stdout.startswith('{') else [] }}
+
+    - name: Skip a node with nothing to update
+      ansible.builtin.meta: end_host
+      when: firmware_devices | length == 0
+
+    - name: Require exactly one matching device
+      ansible.builtin.assert:
+        that: firmware_devices | length == 1
+
+    - name: Check the Secure Boot state
+      ansible.builtin.command: mokutil --sb-state
+      register: secure_boot
+      become: true
+      changed_when: false
+      when: firmware_target == 'bios'
+
+    - name: Look for the signed fwupd EFI loader
+      ansible.builtin.stat:
+        path: /usr/libexec/fwupd/efi/fwupdx64.efi.signed
+      register: signed_loader
+      when: firmware_target == 'bios'
+
+    - name: Require the signed loader when Secure Boot is on
+      ansible.builtin.assert:
+        that: signed_loader.stat.exists
+        fail_msg: "Secure Boot is on and fwupd-amd64-signed is missing"
+      when: firmware_target == 'bios' and 'SecureBoot enabled' in secure_boot.stdout
+
+    - name: Check cluster health before touching the node
+      ansible.builtin.include_tasks: tasks/k8s-health.yml
+      vars:
+        health_retries: 3
+
+    - name: Ask for confirmation
+      ansible.builtin.pause:
+        prompt: >-
+          {{ inventory_hostname }}: {{ firmware_devices[0].Name }} {{ firmware_devices[0].Version }} ->
+          {{ firmware_devices[0].Releases[0].Version }}. The node will be drained and rebooted.
+          Type yes to continue
+      register: confirmation
+
+    - name: Stop unless confirmed
+      ansible.builtin.assert:
+        that: confirmation.user_input == 'yes'
+        fail_msg: "Not confirmed, nothing was changed on {{ inventory_hostname }}"
+
+    - name: Cordon the node
+      ansible.builtin.command: kubectl --kubeconfig {{ kubeconfig }} cordon {{ inventory_hostname }}
+      delegate_to: localhost
+      changed_when: true
+
+    # The CNPG operator switches over by itself when the primary is on a
+    # cordoned node. Nothing is deleted until the primary has moved.
+    - name: Wait for the PostgreSQL primary to be on another node
+      ansible.builtin.command: >
+        kubectl --kubeconfig {{ kubeconfig }} get pods -n postgres
+        -l cnpg.io/instanceRole=primary -o jsonpath={.items[*].spec.nodeName}
+      register: primary_node
+      delegate_to: localhost
+      changed_when: false
+      until: primary_node.stdout | length > 0 and inventory_hostname not in primary_node.stdout.split()
+      retries: 30
+      delay: 10
+
+    - name: List the pods on the node
+      ansible.builtin.command: >
+        kubectl --kubeconfig {{ kubeconfig }} get pods -A
+        --field-selector spec.nodeName={{ inventory_hostname }},status.phase=Running -o json
+      register: node_pods
+      delegate_to: localhost
+      changed_when: false
+
+    # Same reasoning as shutdown-k8s.yml: delete, not drain, so each pod gets
+    # its own terminationGracePeriodSeconds and no PodDisruptionBudget blocks
+    - name: Gracefully delete the PVC-backed pods on the node
+      ansible.builtin.command: >
+        kubectl --kubeconfig {{ kubeconfig }} delete pod -n {{ item.metadata.namespace }}
+        {{ item.metadata.name }} --wait=true --timeout=900s
+      loop: >-
+        {%- set found = [] -%}
+        {%- for p in (node_pods.stdout | from_json)['items']
+            if p.spec.volumes | default([]) | selectattr('persistentVolumeClaim', 'defined') | list | length > 0 -%}
+        {%- set _ = found.append(p) -%}
+        {%- endfor -%}
+        {{ found }}
+      loop_control:
+        label: "{{ item.metadata.namespace }}/{{ item.metadata.name }}"
+      delegate_to: localhost
+      changed_when: true
+
+    - name: Stage the firmware update
+      ansible.builtin.command: >
+        fwupdmgr update {{ firmware_devices[0].DeviceId }} --assume-yes --no-reboot-check
+        --no-device-prompt --no-metadata-check --no-unreported-check
+      become: true
+      changed_when: true
+
+    - name: Reboot and wait for the flash to finish
+      ansible.builtin.reboot:
+        reboot_timeout: 1200
+      become: true
+
+    - name: Read the new boot ID
+      ansible.builtin.command: cat /proc/sys/kernel/random/boot_id
+      register: boot_id
+      changed_when: false
+
+    # The boot ID guards against a stale Ready status from before the reboot
+    - name: Wait for the node to rejoin the cluster
+      ansible.builtin.command: kubectl --kubeconfig {{ kubeconfig }} get node {{ inventory_hostname }} -o json
+      register: rejoined
+      delegate_to: localhost
+      changed_when: false
+      until: >-
+        (rejoined.stdout | from_json).status.nodeInfo.bootID == boot_id.stdout
+        and (rejoined.stdout | from_json).status.conditions | selectattr('type', 'eq', 'Ready')
+        | map(attribute='status') | first == 'True'
+      retries: 60
+      delay: 10
+
+    - name: Uncordon the node
+      ansible.builtin.command: kubectl --kubeconfig {{ kubeconfig }} uncordon {{ inventory_hostname }}
+      delegate_to: localhost
+      changed_when: true
+
+    - name: Read the firmware version after the reboot
+      ansible.builtin.command: fwupdmgr get-devices --json
+      register: devices_after
+      become: true
+      changed_when: false
+      until: devices_after.rc == 0
+      retries: 6
+      delay: 10
+
+    - name: Verify that the new version is installed
+      ansible.builtin.assert:
+        that: >-
+          (devices_after.stdout | from_json).Devices
+          | selectattr('DeviceId', 'defined') | selectattr('DeviceId', 'eq', firmware_devices[0].DeviceId)
+          | map(attribute='Version') | first == firmware_devices[0].Releases[0].Version
+        fail_msg: "{{ firmware_devices[0].Name }} is not at {{ firmware_devices[0].Releases[0].Version }}"
+        success_msg: "{{ firmware_devices[0].Name }} is now {{ firmware_devices[0].Releases[0].Version }}"
+
+    - name: Wait for the cluster to recover before the next node
+      ansible.builtin.include_tasks: tasks/k8s-health.yml
+      vars:
+        health_retries: 90
