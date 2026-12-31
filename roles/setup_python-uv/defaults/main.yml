@@ -10,7 +10,7 @@ uv_venv_autoactivate: true
 # CLI tools installed in isolated environments via `uv tool install`.
 uv_tools:
   - name: ansible-core
-    version: ">=2.18,<2.19"
+    version: ">=2.19,<2.20"
     extras:
       - netaddr
       - librouteros

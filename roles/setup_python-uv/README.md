@@ -104,7 +104,7 @@ uv_tools:
 - `become: false`: all packages are installed in user space
 - `changed_when: false` on install/upgrade tasks; uv is idempotent; use `upgrade_python-uv` to upgrade
 - Adding packages to the lists installs them on next run; removing them does not uninstall automatically
-- `ansible-core` is pinned to `>=2.18,<2.19`: Kubespray release-2.31 requires ansible-core 2.18.x
+- `ansible-core` is pinned to `>=2.19,<2.20`: Kubespray release-2.32 requires ansible-core 2.19.x
 - Do not install `ansible` or `ansible-core` into the devops venv; conflicts with the uv tool and causes PATH shadowing issues
 
 ## Platform limitations
