@@ -8,6 +8,13 @@
                **vault_workstation_lookup_args)['secret']['hosts']
       }}
 
+# A list written with `vault kv put` is often stored as a JSON string, which ansible-core 2.19
+# no longer turns into a list on its own.
+- name: Decode the host list when Vault holds it as a JSON string
+  ansible.builtin.set_fact:
+    ssh_client_hosts: "{{ ssh_client_hosts | from_json }}"
+  when: ssh_client_hosts is string
+
 - name: Ensure ~/.ssh directory exists
   ansible.builtin.file:
     path: "{{ ansible_env.HOME }}/.ssh"
