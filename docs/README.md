@@ -68,6 +68,7 @@ Cross-cutting operational procedures and runbooks.
 | [Secret Store Comparison](research/homelab-secret-store-comparison.md) | HashiCorp Vault vs OpenBao; license, feature parity, ecosystem maturity |
 | [Cloud Storage Comparison](research/homelab-cloud-storage-comparison.md) | Self-hosted file storage and collaboration software (why OpenCloud) |
 | [Email Archive Software](research/email-archive-software.md) | Survey of self-hosted email archiving tools (Bichon and others) |
+| [Remote Access VPN](research/homelab-remote-access-vpn-comparison.md) | WireGuard, Headscale, NetBird and Pangolin behind CGNAT; replacing WARP and Cloudflare Tunnel |
 
 ## Architecture Decisions
 
