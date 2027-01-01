@@ -12,3 +12,25 @@ etckeeper: true
 linuxbrew: true
 linuxbrew_use_installer: true
 ansible_python_interpreter: /usr/bin/python3
+
+# System mail goes through the WireGuard tunnel to the edge, which accepts it for its own domains
+# only (mail_local_only_clients in aws_edge.yml). Postfix replaces Debian's Exim.
+postfix_relayclient_enabled: true
+postfix_relayclient_myhostname: "{{ inventory_hostname }}.kecskemethy.org"
+postfix_relayclient_host: 10.99.0.1
+postfix_relayclient_port: 25
+postfix_relayclient_auth: false
+postfix_relayclient_tls_level: may
+postfix_relayclient_inet_interfaces: loopback-only
+postfix_relayclient_purge_exim: true
+postfix_relayclient_local_names:
+  - "{{ inventory_hostname }}.kinet.local"
+  - localhost.kinet.local
+  - localhost
+postfix_relayclient_root_alias: !vault |
+          $ANSIBLE_VAULT;1.1;AES256
+          32373530336663353637616161396131383336613235623061353666393565393435366637323732
+          3638313565666262316332383432313164303266653565310a343035336235353865666433393534
+          61303662306262313161353161613166386263396466303061373533643035633938353066656263
+          3863656265613535380a396363373133373737353138346163343235366430663636616362653062
+          30343339356435393437353539356534323235373534633339616261393864646430

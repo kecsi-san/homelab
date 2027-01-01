@@ -14,3 +14,8 @@ postfix_relayclient_settings:
   smtp_tls_security_level: "{{ postfix_relayclient_tls_level }}"
   smtp_tls_CAfile: "/etc/ssl/certs/ca-certificates.crt"
   inet_protocols: "ipv4"
+
+postfix_relayclient_all_settings: >-
+  {{ postfix_relayclient_settings
+     | combine({'inet_interfaces': postfix_relayclient_inet_interfaces}
+               if postfix_relayclient_inet_interfaces else {}) }}

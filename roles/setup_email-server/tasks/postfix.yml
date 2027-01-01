@@ -58,6 +58,19 @@
   when: postfix_helo_checks_src | length > 0
   notify: Reload postfix
 
+- name: Deploy the local-only client list
+  ansible.builtin.template:
+    src: postfix-local-only-clients.cidr.j2
+    dest: "{{ postfix_config_dir }}/local_only_clients.cidr"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: mail_local_only_clients | length > 0
+  notify: Reload postfix
+  tags:
+    - postfix
+
 - name: Deploy Postfix main.cf
   ansible.builtin.template:
     src: postfix-main.cf.j2

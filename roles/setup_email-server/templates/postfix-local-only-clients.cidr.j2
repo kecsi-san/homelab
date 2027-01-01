@@ -1,0 +1,5 @@
+# Managed by Ansible (role setup_email-server). These clients skip the HELO and sender domain
+# checks. The relay restrictions still apply, so they can only reach the served domains.
+{% for ip in mail_local_only_clients %}
+{{ ip }} OK
+{% endfor %}

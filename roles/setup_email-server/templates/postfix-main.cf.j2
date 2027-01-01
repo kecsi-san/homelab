@@ -98,6 +98,9 @@ smtpd_data_restrictions =
 smtpd_helo_restrictions =
     permit_mynetworks,
     permit_sasl_authenticated,
+{% if mail_local_only_clients %}
+    check_client_access cidr:{{ postfix_config_dir }}/local_only_clients.cidr,
+{% endif %}
     check_helo_access hash:{{ postfix_config_dir }}/helo_access,
 {% if postfix_helo_checks_src | length > 0 %}
     check_helo_access regexp:{{ postfix_config_dir }}/helo_checks,
@@ -109,6 +112,9 @@ smtpd_helo_restrictions =
 smtpd_sender_restrictions =
     permit_mynetworks,
     permit_sasl_authenticated,
+{% if mail_local_only_clients %}
+    check_client_access cidr:{{ postfix_config_dir }}/local_only_clients.cidr,
+{% endif %}
     reject_unknown_sender_domain{% if postfix_access_map_src %},
     check_sender_access hash:{{ postfix_config_dir }}/access{% endif %}{% if postfix_reject_senders_src %},
     check_sender_access pcre:{{ postfix_config_dir }}/reject_domains{% endif %}

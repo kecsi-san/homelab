@@ -1,40 +1,4 @@
 ---
-# Clears Postfix's compatibility warnings. It needs no credentials and has its own tag.
-- name: Modernise old Postfix settings
-  when: postfix_relayclient_enabled | bool
-  become: true
-  tags:
-    - postfix-compat
-  block:
-    - name: Read the settings that cause warnings
-      ansible.builtin.command: /usr/sbin/postconf -n compatibility_level smtpd_use_tls smtpd_tls_security_level
-      register: postfix_relayclient_compat
-      changed_when: false
-      check_mode: false
-
-    - name: Replace smtpd_use_tls with smtpd_tls_security_level
-      ansible.builtin.command: "{{ item }}"
-      loop:
-        - /usr/sbin/postconf -e smtpd_tls_security_level=may
-        - /usr/sbin/postconf -X smtpd_use_tls
-      when: "'smtpd_use_tls = yes' in postfix_relayclient_compat.stdout_lines"
-      changed_when: true
-      register: postfix_relayclient_tls
-
-    - name: Set the compatibility level
-      ansible.builtin.command: "/usr/sbin/postconf -e compatibility_level={{ postfix_relayclient_compatibility_level }}"
-      when: >-
-        'compatibility_level = ' ~ postfix_relayclient_compatibility_level
-        not in postfix_relayclient_compat.stdout_lines
-      changed_when: true
-      register: postfix_relayclient_level
-
-    - name: Reload Postfix after the compatibility changes
-      ansible.builtin.service:
-        name: postfix
-        state: reloaded
-      when: postfix_relayclient_tls is changed or postfix_relayclient_level is changed
-
 # Sends all of this host's outgoing mail through an authenticated relay. It changes only the
 # relay settings, through `postconf -e`, and leaves the rest of main.cf alone.
 - name: Relay all outgoing mail through an authenticated server
@@ -74,6 +38,17 @@
           - postfix
           - libsasl2-modules
         state: present
+
+    - name: Purge the Exim packages Postfix replaced
+      ansible.builtin.apt:
+        name:
+          - exim4
+          - exim4-base
+          - exim4-config
+          - exim4-daemon-light
+        state: absent
+        purge: true
+      when: postfix_relayclient_purge_exim | bool
 
     - name: Set the mail name
       ansible.builtin.copy:
@@ -120,14 +95,21 @@
       when: postfix_relayclient_sasl is changed
       changed_when: true
 
+    - name: Check for postconf
+      ansible.builtin.stat:
+        path: /usr/sbin/postconf
+      register: postfix_relayclient_installed
+
+    # Skipped only in a dry run on a host where Postfix is not installed yet.
     - name: Read the current settings
       ansible.builtin.command: "/usr/sbin/postconf -h {{ item.key }}"
-      loop: "{{ postfix_relayclient_settings | dict2items }}"
+      loop: "{{ postfix_relayclient_all_settings | dict2items }}"
       loop_control:
         label: "{{ item.key }}"
       register: postfix_relayclient_current
       changed_when: false
       check_mode: false
+      when: postfix_relayclient_installed.stat.exists
 
     - name: Set the settings that differ
       ansible.builtin.command:
@@ -138,7 +120,7 @@
       loop: "{{ postfix_relayclient_current.results }}"
       loop_control:
         label: "{{ item.item.key }}"
-      when: item.stdout != item.item.value
+      when: item.stdout is defined and item.stdout != item.item.value
       changed_when: true
       register: postfix_relayclient_changed
 
@@ -156,14 +138,60 @@
     - name: Check the Postfix configuration
       ansible.builtin.command: /usr/sbin/postfix check
       changed_when: false
+      when: postfix_relayclient_installed.stat.exists
 
     # A changed inet_protocols needs a restart, not a reload.
     - name: Restart Postfix when anything changed
       ansible.builtin.service:
         name: postfix
         state: restarted
+      when:
+        # False only in a dry run on a host where Postfix is not installed yet.
+        - postfix_relayclient_installed.stat.exists
+        - >-
+          postfix_relayclient_sasl is changed
+          or postfix_relayclient_mailname is changed
+          or postfix_relayclient_changed is changed
+          or postfix_relayclient_no_sasl is changed
+
+# Clears Postfix's compatibility warnings. It needs no credentials and has its own tag.
+- name: Modernise old Postfix settings
+  when: postfix_relayclient_enabled | bool
+  become: true
+  tags:
+    - postfix-compat
+  block:
+    - name: Check whether Postfix is installed
+      ansible.builtin.stat:
+        path: /usr/sbin/postconf
+      register: postfix_relayclient_postconf
+
+    - name: Read the settings that cause warnings
+      ansible.builtin.command: /usr/sbin/postconf -n compatibility_level smtpd_use_tls smtpd_tls_security_level
+      register: postfix_relayclient_compat
+      changed_when: false
+      check_mode: false
+      when: postfix_relayclient_postconf.stat.exists
+
+    - name: Replace smtpd_use_tls with smtpd_tls_security_level
+      ansible.builtin.command: "{{ item }}"
+      loop:
+        - /usr/sbin/postconf -e smtpd_tls_security_level=may
+        - /usr/sbin/postconf -X smtpd_use_tls
+      when: "'smtpd_use_tls = yes' in postfix_relayclient_compat.stdout_lines | default([])"
+      changed_when: true
+      register: postfix_relayclient_tls
+
+    - name: Set the compatibility level
+      ansible.builtin.command: "/usr/sbin/postconf -e compatibility_level={{ postfix_relayclient_compatibility_level }}"
       when: >-
-        postfix_relayclient_sasl is changed
-        or postfix_relayclient_mailname is changed
-        or postfix_relayclient_changed is changed
-        or postfix_relayclient_no_sasl is changed
+        'compatibility_level = ' ~ postfix_relayclient_compatibility_level
+        not in postfix_relayclient_compat.stdout_lines | default([])
+      changed_when: true
+      register: postfix_relayclient_level
+
+    - name: Reload Postfix after the compatibility changes
+      ansible.builtin.service:
+        name: postfix
+        state: reloaded
+      when: postfix_relayclient_tls is changed or postfix_relayclient_level is changed

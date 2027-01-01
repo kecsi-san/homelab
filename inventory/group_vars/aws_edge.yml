@@ -157,8 +157,16 @@ wireguard_extra_peers:
   - name: windows-pc
     public_key: v6pDXeSEUZAt7ByYh1KylxQC7dfwG4CTSZoxHpysNg8=
     allowed_ips: [10.99.0.3/32]
-wireguard_input_allow:
-  - { proto: tcp, port: 25, from: 192.168.1.10 }
+# The k8s nodes (static leases) mail the edge the same way, but for local delivery only: pods leave
+# with their node's address, so the nodes must not be in mail_mynetworks.
+k8s_node_addresses: [192.168.1.18, 192.168.1.34, 192.168.1.36, 192.168.1.52]
+wireguard_input_allow: >-
+  {%- set rules = [] -%}
+  {%- for ip in ['192.168.1.10'] + k8s_node_addresses -%}
+  {%- set _ = rules.append({'proto': 'tcp', 'port': 25, 'from': ip}) -%}
+  {%- endfor -%}
+  {{ rules }}
+mail_local_only_clients: "{{ k8s_node_addresses }}"
 # Setting mynetworks replaces Postfix's default (the host's own addresses), so they are listed too.
 mail_mynetworks:
   - 127.0.0.0/8
@@ -167,8 +175,7 @@ mail_mynetworks:
   - "[{{ ansible_facts['default_ipv6']['address'] }}]/128"
   - 10.99.0.1/32
   - 192.168.1.10/32
-mail_opendmarc_ignore_hosts:
-  - 192.168.1.10
+mail_opendmarc_ignore_hosts: "{{ ['192.168.1.10'] + k8s_node_addresses }}"
 
 mail_inet_protocols: all
 postfix_helo_checks_src: "{{ inventory_dir }}/files/aws_edge/helo_checks"
