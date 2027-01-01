@@ -22,6 +22,26 @@ spec:
           image: itzg/minecraft-bedrock-server:2026.12.2
           ports:
             - containerPort: 19132
+              protocol: TCP
+            - containerPort: 19140
+              protocol: UDP
+            - containerPort: 19141
+              protocol: UDP
+            - containerPort: 19142
+              protocol: UDP
+            - containerPort: 19143
+              protocol: UDP
+            - containerPort: 19144
+              protocol: UDP
+            - containerPort: 19145
+              protocol: UDP
+            - containerPort: 19146
+              protocol: UDP
+            - containerPort: 19147
+              protocol: UDP
+            - containerPort: 19148
+              protocol: UDP
+            - containerPort: 19149
               protocol: UDP
           env:
             - name: EULA
@@ -38,10 +58,13 @@ spec:
               value: "world"
             - name: TZ
               value: "Europe/Budapest"
-            # BDS 1.26.50+ defaults to NetherNet (TCP plus a UDP port per player); the LoadBalancer,
-            # the router and the edge relay carry only UDP 19132.
+            # NetherNet: clients connect over TCP 19132, then get one UDP port each from this range
+            # (address:public:local, one port per max player). Set explicitly because server.properties
+            # is kept on the volume. The address is what clients are told to use: LAN only for now.
             - name: TRANSPORT
-              value: "raknet"
+              value: "nethernet"
+            - name: SERVER_UDP_PORTS
+              value: "192.168.1.110:19140-19149:19140-19149"
             - name: ALLOW_LIST
               value: "true"
           volumeMounts:
