@@ -1,0 +1,56 @@
+#!/bin/sh
+# Managed by Ansible (role configure_wireguard). Do not edit by hand.
+# Own chains only, so the host firewall, fail2ban and others are never flushed.
+set -eu
+WG={{ wireguard_interface }}
+PUB={{ wireguard_public_interface }}
+
+remove() { # table parent chain match...
+  table=$1 parent=$2 chain=$3
+  shift 3
+  while iptables -w -t "$table" -D "$parent" "$@" -j "$chain" 2>/dev/null; do :; done
+  iptables -w -t "$table" -F "$chain" 2>/dev/null || true
+  iptables -w -t "$table" -X "$chain" 2>/dev/null || true
+}
+
+down() {
+  remove filter INPUT HOMELAB-WG-IN -i "$WG"
+  remove filter FORWARD HOMELAB-WG-FWD
+  remove nat PREROUTING HOMELAB-WG-DNAT -i "$PUB"
+  remove nat POSTROUTING HOMELAB-WG-SNAT -o "$WG"
+}
+
+up() {
+  down
+  iptables -w -N HOMELAB-WG-IN
+  iptables -w -N HOMELAB-WG-FWD
+  iptables -w -t nat -N HOMELAB-WG-DNAT
+  iptables -w -t nat -N HOMELAB-WG-SNAT
+
+  # Peers may ping this host but open no connections to it.
+  iptables -w -A HOMELAB-WG-IN -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+  iptables -w -A HOMELAB-WG-IN -p icmp -j ACCEPT
+  iptables -w -A HOMELAB-WG-IN -j DROP
+{% for f in wireguard_forwards %}
+
+  iptables -w -t nat -A HOMELAB-WG-DNAT -p {{ f.proto }} --dport {{ f.port }} -j DNAT --to-destination {{ f.to_address }}:{{ f.to_port }}
+  # Source NAT, so replies come back through the tunnel.
+  iptables -w -t nat -A HOMELAB-WG-SNAT -p {{ f.proto }} -d {{ f.to_address }} --dport {{ f.to_port }} -j MASQUERADE
+  iptables -w -A HOMELAB-WG-FWD -o "$WG" -p {{ f.proto }} -d {{ f.to_address }} --dport {{ f.to_port }} -j ACCEPT
+{% endfor %}
+
+  iptables -w -A HOMELAB-WG-FWD -i "$WG" -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+  iptables -w -A HOMELAB-WG-FWD -i "$WG" -j DROP
+  iptables -w -A HOMELAB-WG-FWD -o "$WG" -j DROP
+
+  iptables -w -I INPUT 1 -i "$WG" -j HOMELAB-WG-IN
+  iptables -w -I FORWARD 1 -j HOMELAB-WG-FWD
+  iptables -w -t nat -A PREROUTING -i "$PUB" -j HOMELAB-WG-DNAT
+  iptables -w -t nat -A POSTROUTING -o "$WG" -j HOMELAB-WG-SNAT
+}
+
+case "${1:-}" in
+  up) up ;;
+  down) down ;;
+  *) echo "usage: $0 up|down" >&2; exit 2 ;;
+esac

@@ -135,6 +135,10 @@ ansible-playbook -i inventory/aws_hosts playbooks/ec2-vault.yml
 # AWS EC2 edge node — relay Microsoft consumer recipients through Amazon SES (changes only the relay settings, safe on the live main.cf; needs ec2/ses-relay in Vault, see docs/howtos/ses-relay.md)
 ansible-playbook -i inventory/aws_hosts playbooks/ec2-smarthost.yml --check --diff
 
+# AWS EC2 edge node — WireGuard hub, with the home router dialling in; relays Minecraft (UDP 19132) home (home line is behind CGNAT)
+# Run from the home LAN: it changes the MikroTik too. Not part of ec2-edge.yml; run it after an edge rebuild
+ansible-playbook -i inventory/aws_hosts playbooks/ec2-wireguard.yml
+
 # Terraform — EC2 infra (provision/update, also writes inventory/aws_hosts)
 # cd terraform/aws && terraform init -backend-config=backend.conf && terraform apply
 
@@ -200,6 +204,7 @@ ansible-playbook --syntax-check playbooks/local-core.yml
 - `pre-k8s.yml` — runs after `prerequisite.yml` and before `k8s.yml`; prepares nodes (etckeeper)
 - `post-k8s.yml` — runs after Kubernetes cluster is up; installs ArgoCD and bootstraps GitOps, sets up Longhorn node prerequisites and kube-extra (Traefik, Sealed Secrets and Headlamp come from ArgoCD), and the node-level auto-uncordon and image-prune timers
 - `post-k3s.yml` — runs after k3s install; installs ArgoCD then bootstraps GitOps (ArgoCD manages Traefik, Sealed Secrets, Headlamp via kube-gitops/k3s/)
+- `ec2-wireguard.yml` — WireGuard hub on the edge plus the MikroTik as its peer, relaying Minecraft's UDP 19132 to the k8s LoadBalancer at 192.168.1.110
 - `configure-router.yml` — localhost only; upserts MikroTik DNS records and NAT rules via `configure_mikrotik-router` role; **must run before `k8s.yml`** so kubeadm can resolve the API VIP hostname (`api.k8s.<domain>`) during cluster init; also run after changing Traefik LB IPs, domain config, or port forwards
 - `upgrade.yml` — OS and Homebrew package upgrades across all kube hosts, one at a time; ends by listing hosts with a pending reboot and waiting firmware updates (never reboots or flashes)
 - `firmware.yml` — rolling firmware update of the kube nodes (`-e firmware_target=bios|dbx`, no default): health gate (`playbooks/tasks/k8s-health.yml`), confirmation, cordon, wait for the CNPG primary to move, delete PVC pods, `fwupdmgr update`, reboot, verify version, uncordon; a failure stops the run
@@ -231,6 +236,8 @@ Quick-reference table below (kept in sync manually — see the Working Conventio
 | `setup_hugo` | Pinned Hugo (release `.deb`) and Dart Sass (tarball, `/opt`, `sass` on PATH), both SHA-256 checked; x86_64 Linux; gated by `hugo_enabled` (default false); wired into `ec2-web.yml` |
 | `configure_hostname` | Sets the host name and FQDN (`hostnamectl`), writes a marked block with the host's own entry and optional peers into `/etc/hosts`, keeps cloud-init from resetting the name, optionally writes `/etc/mailname`; no defaults for name/domain (fails early); gated by `hostname_enabled` (default false); wired into `ec2-core.yml`; not part of `setup_minimal` on purpose (that role also runs on workstations) |
 | `configure_mikrotik-router` | Upserts static DNS records and NAT (dst-nat) rules on MikroTik router via `community.routeros` API; manages API VIP (`api.k8s.<domain>`), k3s wildcard, NFS alias, and port forwards |
+| `configure_wireguard` | WireGuard hub with an optional UDP/TCP port relay into the tunnel (own iptables chains, everything else from the tunnel dropped); private key generated on the host; gated by `wireguard_enabled` (default false); used by `ec2-wireguard.yml` |
+| `configure_mikrotik-wireguard` | Makes the MikroTik a WireGuard peer that dials out to the hub (works behind CGNAT) and limits the hub to the listed LAN services; the router generates its own key; used by `ec2-wireguard.yml` |
 | `configure_cloudflare-zone` | Manages Cloudflare zone settings (ECH) and DNS A records (e.g. `minecraft.<domain>`) via REST API; `proxied: false` for UDP services; credentials via `secrets.yml` |
 | `configure_fzf` | Adds fzf initialization to `~/.bashrc` (idempotent); wired into `k8s-nodes.yml` and `fileservers.yml` (both gated by `fzf_enabled`) |
 | `configure_ntp` | Disables systemd-timesyncd; removes ntpsec first if present (they conflict with chrony; hosts upgraded in place from Debian 12 run ntpsec, gated by `ntp_remove_ntpsec`); installs chrony (Debian 13 dropped ntpd); configures MikroTik router as primary NTP + pool.ntp.org fallback; wired into `k8s-nodes.yml`, `fileservers.yml`, and `local-core.yml` (Linux only) with `ntp` tag |

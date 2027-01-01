@@ -149,6 +149,9 @@ edge_public_certs:
   - { domain: kecskemethy.com, extra_sans: [www.kecskemethy.com] }
   - { domain: kecskemethy.net, extra_sans: [www.kecskemethy.net] }
 
+# WireGuard hub (playbooks/ec2-wireguard.yml): the home router dials in, Minecraft is relayed to it.
+wireguard_enabled: true
+
 mail_inet_protocols: all
 postfix_helo_checks_src: "{{ inventory_dir }}/files/aws_edge/helo_checks"
 

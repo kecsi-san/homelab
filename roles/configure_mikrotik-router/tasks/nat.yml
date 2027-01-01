@@ -43,3 +43,27 @@
     - item.match_count | default(0) == 0
   loop_control:
     label: "{{ item.item.comment }}"
+
+- name: Read MikroTik NAT rules
+  community.routeros.api:
+    hostname: "{{ mikrotik_host }}"
+    username: "{{ mikrotik_user }}"
+    password: "{{ mikrotik_password }}"
+    path: ip firewall nat
+    query: ".id comment"
+  register: nat_current
+  check_mode: false
+  changed_when: false
+
+- name: Remove retired MikroTik NAT rules
+  community.routeros.api:
+    hostname: "{{ mikrotik_host }}"
+    username: "{{ mikrotik_user }}"
+    password: "{{ mikrotik_password }}"
+    path: ip firewall nat
+    remove: "{{ item['.id'] }}"
+  loop: >-
+    {{ nat_current.msg | selectattr('comment', 'defined')
+       | selectattr('comment', 'in', mikrotik_nat_rules_absent) | list }}
+  loop_control:
+    label: "{{ item.comment }}"

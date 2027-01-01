@@ -1,0 +1,15 @@
+---
+# Router connection: mikrotik_host, mikrotik_user, mikrotik_password (secrets.yml).
+mikrotik_wireguard_interface: wg-edge
+mikrotik_wireguard_address: 10.99.0.2/24
+
+# The remote hub (tasks_from: peer). No default for the key: the playbook passes it.
+mikrotik_wireguard_peer_public_key: ""
+mikrotik_wireguard_peer_endpoint: ""
+mikrotik_wireguard_peer_port: 51820
+mikrotik_wireguard_peer_allowed_address: 10.99.0.1/32
+mikrotik_wireguard_keepalive: 25s
+
+# The only thing the remote side may reach on the LAN: {proto, address, port}.
+# Every other new connection from the tunnel, to the LAN or to the router, is dropped.
+mikrotik_wireguard_allow: []

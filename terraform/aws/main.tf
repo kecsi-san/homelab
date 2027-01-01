@@ -9,6 +9,7 @@ locals {
     smtp_submission = { port = 587, protocol = "tcp", ipv6 = true, description = "SMTP submission (STARTTLS)" }
     imaps           = { port = 993, protocol = "tcp", ipv6 = true, description = "IMAPS" }
     wireguard       = { port = 51820, protocol = "udp", ipv6 = false, description = "Wireguard VPN" }
+    minecraft       = { port = 19132, protocol = "udp", ipv6 = false, description = "Minecraft Bedrock, relayed home over WireGuard" }
   }
 }
 

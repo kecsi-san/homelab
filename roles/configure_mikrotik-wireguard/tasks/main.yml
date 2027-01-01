@@ -1,0 +1,68 @@
+---
+# The router generates its own private key; only the public key is read back.
+- name: Read WireGuard interfaces
+  community.routeros.api:
+    hostname: "{{ mikrotik_host }}"
+    username: "{{ mikrotik_user }}"
+    password: "{{ mikrotik_password }}"
+    path: interface wireguard
+    query: ".id name"
+  register: mikrotik_wg_before
+  check_mode: false
+  changed_when: false
+  tags: [wireguard]
+
+- name: Add the WireGuard interface
+  community.routeros.api:
+    hostname: "{{ mikrotik_host }}"
+    username: "{{ mikrotik_user }}"
+    password: "{{ mikrotik_password }}"
+    path: interface wireguard
+    add: "name={{ mikrotik_wireguard_interface }}"
+  when: >-
+    mikrotik_wireguard_interface not in
+    (mikrotik_wg_before.msg | select('mapping') | map(attribute='name') | list)
+  tags: [wireguard]
+
+- name: Read the router's public key
+  community.routeros.api:
+    hostname: "{{ mikrotik_host }}"
+    username: "{{ mikrotik_user }}"
+    password: "{{ mikrotik_password }}"
+    path: interface wireguard
+    query: ".id name public-key"
+  register: mikrotik_wg
+  changed_when: false
+  when: not ansible_check_mode
+  tags: [wireguard]
+
+- name: Keep the public key for later plays
+  ansible.builtin.set_fact:
+    mikrotik_wireguard_public_key: >-
+      {{ (mikrotik_wg.msg | selectattr('name', 'equalto', mikrotik_wireguard_interface) | first)['public-key'] }}
+  when: not ansible_check_mode
+  tags: [wireguard]
+
+- name: Read IP addresses
+  community.routeros.api:
+    hostname: "{{ mikrotik_host }}"
+    username: "{{ mikrotik_user }}"
+    password: "{{ mikrotik_password }}"
+    path: ip address
+    query: ".id address interface"
+  register: mikrotik_wg_addresses
+  check_mode: false
+  changed_when: false
+  tags: [wireguard]
+
+- name: Add the tunnel address
+  community.routeros.api:
+    hostname: "{{ mikrotik_host }}"
+    username: "{{ mikrotik_user }}"
+    password: "{{ mikrotik_password }}"
+    path: ip address
+    add: "address={{ mikrotik_wireguard_address }} interface={{ mikrotik_wireguard_interface }}"
+  when: >-
+    mikrotik_wireguard_address not in
+    (mikrotik_wg_addresses.msg | select('mapping') | map(attribute='address') | list)
+  tags: [wireguard]

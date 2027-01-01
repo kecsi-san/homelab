@@ -1,0 +1,131 @@
+---
+- name: Check the peer settings
+  ansible.builtin.assert:
+    that:
+      - mikrotik_wireguard_peer_public_key | length > 0
+      - mikrotik_wireguard_peer_endpoint | length > 0
+    quiet: true
+  tags: [wireguard]
+
+# Firewall first, so the tunnel never exists without its restrictions. The two drop rules
+# and the accept rules are rebuilt together when any is missing, which keeps their order.
+- name: Read firewall filter rules
+  community.routeros.api:
+    hostname: "{{ mikrotik_host }}"
+    username: "{{ mikrotik_user }}"
+    password: "{{ mikrotik_password }}"
+    path: ip firewall filter
+    query: ".id chain comment dynamic"
+  register: mikrotik_wg_filter
+  check_mode: false
+  changed_when: false
+  tags: [wireguard]
+
+- name: Start the list of tunnel rules
+  ansible.builtin.set_fact:
+    mikrotik_wg_rules: []
+  tags: [wireguard]
+
+- name: Add one accept rule per allowed service
+  ansible.builtin.set_fact:
+    mikrotik_wg_rules: "{{ mikrotik_wg_rules + [{'comment': comment, 'rule': rule}] }}"
+  loop: "{{ mikrotik_wireguard_allow }}"
+  vars:
+    comment: "{{ mikrotik_wireguard_interface }}-allow-{{ item.proto }}-{{ item.address }}-{{ item.port }}"
+    rule: >-
+      chain=forward action=accept in-interface={{ mikrotik_wireguard_interface }} protocol={{ item.proto }}
+      dst-address={{ item.address }} dst-port={{ item.port }} comment={{ comment }}
+  tags: [wireguard]
+
+- name: Add the drop rules after the accept rules
+  ansible.builtin.set_fact:
+    mikrotik_wg_rules: "{{ mikrotik_wg_rules + [{'comment': comment, 'rule': rule}] }}"
+  loop: [forward, input]
+  vars:
+    comment: "{{ mikrotik_wireguard_interface }}-drop-{{ item }}"
+    rule: >-
+      chain={{ item }} action=drop connection-state=new in-interface={{ mikrotik_wireguard_interface }}
+      comment={{ comment }}
+  tags: [wireguard]
+
+- name: Find the existing tunnel rules and the first other rule
+  ansible.builtin.set_fact:
+    mikrotik_wg_ours: >-
+      {{ mikrotik_wg_filter.msg | selectattr('comment', 'defined')
+         | selectattr('comment', 'match', mikrotik_wireguard_interface ~ '-') | list }}
+    # Where to insert: the first rule that is neither ours nor dynamic (those cannot be a position).
+    # A loop, because Jinja's attribute filters read the dot in RouterOS's ".id" as a nested path.
+    mikrotik_wg_anchor: >-
+      {%- set ids = [] -%}
+      {%- for r in mikrotik_wg_filter.msg -%}
+      {%- if not (r.dynamic | default(false) | bool)
+             and not (r.comment | default('') | string).startswith(mikrotik_wireguard_interface ~ '-') -%}
+      {%- set _ = ids.append(r['.id']) -%}
+      {%- endif -%}
+      {%- endfor -%}
+      {{ ids | first | default('') }}
+  tags: [wireguard]
+
+- name: Rebuild the tunnel firewall rules
+  when: >-
+    (mikrotik_wg_rules | map(attribute='comment') | sort)
+    != (mikrotik_wg_ours | map(attribute='comment') | sort)
+  tags: [wireguard]
+  block:
+    - name: Remove old tunnel rules
+      community.routeros.api:
+        hostname: "{{ mikrotik_host }}"
+        username: "{{ mikrotik_user }}"
+        password: "{{ mikrotik_password }}"
+        path: ip firewall filter
+        remove: "{{ item['.id'] }}"
+      loop: "{{ mikrotik_wg_ours }}"
+      loop_control:
+        label: "{{ item.comment }}"
+
+    # Each rule goes directly above the same unrelated rule, so they keep the list's order.
+    - name: Add tunnel rules at the top of the filter table
+      community.routeros.api:
+        hostname: "{{ mikrotik_host }}"
+        username: "{{ mikrotik_user }}"
+        password: "{{ mikrotik_password }}"
+        path: ip firewall filter
+        add: "{{ item.rule }}{% if mikrotik_wg_anchor %} place-before={{ mikrotik_wg_anchor }}{% endif %}"
+      loop: "{{ mikrotik_wg_rules }}"
+      loop_control:
+        label: "{{ item.comment }}"
+
+- name: Update the peer
+  community.routeros.api_find_and_modify:
+    hostname: "{{ mikrotik_host }}"
+    username: "{{ mikrotik_user }}"
+    password: "{{ mikrotik_password }}"
+    path: interface wireguard peers
+    find:
+      interface: "{{ mikrotik_wireguard_interface }}"
+    values:
+      public-key: "{{ mikrotik_wireguard_peer_public_key }}"
+      endpoint-address: "{{ mikrotik_wireguard_peer_endpoint }}"
+      endpoint-port: "{{ mikrotik_wireguard_peer_port }}"
+      allowed-address: "{{ mikrotik_wireguard_peer_allowed_address }}"
+      persistent-keepalive: "{{ mikrotik_wireguard_keepalive }}"
+    require_matches_min: 0
+    require_matches_max: 1
+  register: mikrotik_wg_peer
+  tags: [wireguard]
+
+- name: Add the peer
+  community.routeros.api:
+    hostname: "{{ mikrotik_host }}"
+    username: "{{ mikrotik_user }}"
+    password: "{{ mikrotik_password }}"
+    path: interface wireguard peers
+    add: >-
+      interface={{ mikrotik_wireguard_interface }}
+      public-key="{{ mikrotik_wireguard_peer_public_key }}"
+      endpoint-address={{ mikrotik_wireguard_peer_endpoint }}
+      endpoint-port={{ mikrotik_wireguard_peer_port }}
+      allowed-address={{ mikrotik_wireguard_peer_allowed_address }}
+      persistent-keepalive={{ mikrotik_wireguard_keepalive }}
+  when: mikrotik_wg_peer.match_count | default(0) == 0
+  tags: [wireguard]

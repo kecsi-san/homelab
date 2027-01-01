@@ -97,6 +97,8 @@ Use `roles/role_template/` as a starting point when creating a new role.
 | `configure_ssh` | Deploys SSH authorized key | k8s-nodes.yml, fileservers.yml, prerequisite.yml |
 | `configure_sudo` | Configures passwordless sudo for `admin_user` | k8s-nodes.yml, fileservers.yml, local-security.yml, prerequisite.yml |
 | `configure_mikrotik-router` | Upserts static DNS records and NAT (dst-nat) rules on MikroTik router via `community.routeros` API; manages API VIP, k3s wildcard, NFS alias, and port forwards | configure-router.yml |
+| `configure_wireguard` | WireGuard hub with an optional UDP/TCP port relay into the tunnel (own iptables chains, everything else from the tunnel dropped); private key generated on the host; gated by `wireguard_enabled` (default false); used by `ec2-wireguard.yml` |
+| `configure_mikrotik-wireguard` | Makes the MikroTik a WireGuard peer that dials out to the hub (works behind CGNAT) and limits the hub to the listed LAN services; the router generates its own key; used by `ec2-wireguard.yml` |
 | `configure_cloudflare-zone` | Manages Cloudflare zone settings (ECH) and DNS A records via REST API; `proxied: false` for UDP services | configure-cloudflare.yml |
 | `configure_k8s-auto-uncordon` | systemd timer + oneshot service on `kube_control_plane` nodes; waits per-node for `Ready` then uncordons; companion to `shutdown-k8s.yml`'s cordon step | post-k8s.yml |
 | `configure_k8s-image-prune` | systemd timer + oneshot service on all kube nodes; runs `crictl rmi --prune` 45 minutes after boot and weekly while up (skipped if pruned in the last 6 days); removes only images no container uses | post-k8s.yml |

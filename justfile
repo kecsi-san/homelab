@@ -153,6 +153,10 @@ ec2-mail target="aws":
 ec2-vault target="aws":
     ansible-playbook -i inventory/aws_hosts -e ec2_target={{target}} playbooks/ec2-vault.yml
 
+# WireGuard hub on the edge and the MikroTik peer (Minecraft relay); run from the home LAN
+ec2-wireguard:
+    ansible-playbook -i inventory/aws_hosts playbooks/ec2-wireguard.yml
+
 # Relay Microsoft consumer recipients through Amazon SES (changes only the relay settings; see docs/howtos/ses-relay.md)
 ec2-smarthost target="aws":
     ansible-playbook -i inventory/aws_hosts -e ec2_target={{target}} playbooks/ec2-smarthost.yml --check --diff
