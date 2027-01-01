@@ -38,6 +38,10 @@ spec:
               value: "world"
             - name: TZ
               value: "Europe/Budapest"
+            # BDS 1.26.50+ defaults to NetherNet (TCP plus a UDP port per player); the LoadBalancer,
+            # the router and the edge relay carry only UDP 19132.
+            - name: TRANSPORT
+              value: "raknet"
             - name: ALLOW_LIST
               value: "true"
           volumeMounts:
