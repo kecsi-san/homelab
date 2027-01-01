@@ -52,9 +52,3 @@ ansible-playbook playbooks/configure-router.yml
   wins the match first.
 - Re-run after any Traefik LB IP change, domain config change, or port
   forward addition, not just once at cluster bring-up.
-
-## Hairpin redirects
-
-`mikrotik_hairpin_redirects` sends LAN traffic for a public address to a LAN server, with a
-masquerade so replies come back through the router. Used for Minecraft, which advertises only the
-edge address for gameplay. Run just these with `-t mikrotik-hairpin`.

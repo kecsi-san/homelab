@@ -157,6 +157,12 @@ ec2-vault target="aws":
 ec2-wireguard:
     ansible-playbook -i inventory/aws_hosts playbooks/ec2-wireguard.yml
 
+# Open or close Minecraft to the internet (AWS security group and edge forwarding); off by default
+minecraft-public state:
+    case "{{state}}" in on) v=true ;; off) v=false ;; *) echo "usage: just minecraft-public on|off" >&2; exit 2 ;; esac; \
+    (cd terraform/aws && terraform apply -var "minecraft_public=$v") && \
+    ansible-playbook -i inventory/aws_hosts -e "minecraft_public=$v" playbooks/ec2-wireguard.yml
+
 # Relay Microsoft consumer recipients through Amazon SES (changes only the relay settings; see docs/howtos/ses-relay.md)
 ec2-smarthost target="aws":
     ansible-playbook -i inventory/aws_hosts -e ec2_target={{target}} playbooks/ec2-smarthost.yml --check --diff

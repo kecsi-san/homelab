@@ -60,8 +60,8 @@ spec:
               value: "Europe/Budapest"
             # NetherNet: clients connect over TCP 19132, then get one UDP port each from this range
             # (address:public:local, one port per max player). Set explicitly because server.properties
-            # is kept on the volume. Only one address can be advertised: the edge's. The router redirects LAN clients locally
-            # (mikrotik_hairpin_redirects in roles/configure_mikrotik-router).
+            # is kept on the volume. Only one address can be advertised: the edge's. LAN players don't need it, the server
+            # reaches their own addresses directly.
             - name: TRANSPORT
               value: "nethernet"
             - name: SERVER_UDP_PORTS

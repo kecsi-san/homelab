@@ -1,10 +1,10 @@
 ---
-# WireGuard hub on the edge, with the home MikroTik dialling in, and UDP 19132 (Minecraft Bedrock)
-# relayed through the tunnel. The home line is behind CGNAT, so nothing can reach it directly.
+# WireGuard hub on the edge, with the home MikroTik dialling in. Minecraft Bedrock can be relayed
+# through it: off unless -e minecraft_public=true (use `just minecraft-public on|off`). The home line is behind CGNAT, so nothing can reach it directly.
 # Run from the home LAN (it talks to the router and to the edge):
 #   ansible-playbook -i inventory/aws_hosts playbooks/ec2-wireguard.yml
 # Not part of ec2-edge.yml, because it also changes the home router. Run it after an edge rebuild.
-# The AWS security group rule for UDP 19132 is in terraform/aws/main.tf.
+# The matching AWS security group rules are in terraform/aws/main.tf (var.minecraft_public).
 - name: Router side of the tunnel (interface and key)
   hosts: localhost
   connection: local
@@ -34,8 +34,11 @@
             allowed_ips:
               - 10.99.0.2/32
               - 192.168.1.110/32
-        wireguard_forwards:
-          - { proto: udp, port: 19132, to_address: 192.168.1.110, to_port: 19132 }
+        wireguard_forwards: "{{ minecraft_forwards if minecraft_public | default(false) | bool else [] }}"
+        # TCP 19132 for signaling, one UDP port per player (SERVER_UDP_PORTS in the deployment).
+        minecraft_forwards:
+          - { proto: tcp, port: 19132, to_address: 192.168.1.110 }
+          - { proto: udp, port: "19140:19149", to_address: 192.168.1.110 }
       tags: [wireguard]
 
 - name: Router side of the tunnel (firewall and peer)
@@ -57,5 +60,7 @@
           {{ hostvars[groups[ec2_target | default('aws_edge')] | first]['wireguard_public_key'] }}
         mikrotik_wireguard_peer_endpoint: edge.kecskemethy.net
         mikrotik_wireguard_allow:
-          - { proto: udp, address: 192.168.1.110, port: 19132 }
+          # Always in place: they only limit what the tunnel may reach.
+          - { proto: tcp, address: 192.168.1.110, port: 19132 }
+          - { proto: udp, address: 192.168.1.110, port: 19140-19149 }
       tags: [wireguard, mikrotik]

@@ -11,6 +11,7 @@ wireguard_public_interface: "{{ ansible_facts['default_ipv4']['interface'] }}"
 # Peers: {name, public_key, allowed_ips: [CIDR, ...]}. Public keys are not secrets.
 wireguard_peers: []
 
-# Public ports relayed into the tunnel: {proto, port, to_address, to_port}.
+# Public ports relayed into the tunnel: {proto, port, to_address, to_port (optional)}. port may be
+# a range ("19140:19149"); leave to_port out to keep the same port.
 # to_address must be covered by a peer's allowed_ips. Nothing else is forwarded.
 wireguard_forwards: []

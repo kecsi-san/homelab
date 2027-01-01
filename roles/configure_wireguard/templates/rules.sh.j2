@@ -33,10 +33,10 @@ up() {
   iptables -w -A HOMELAB-WG-IN -j DROP
 {% for f in wireguard_forwards %}
 
-  iptables -w -t nat -A HOMELAB-WG-DNAT -p {{ f.proto }} --dport {{ f.port }} -j DNAT --to-destination {{ f.to_address }}:{{ f.to_port }}
+  iptables -w -t nat -A HOMELAB-WG-DNAT -p {{ f.proto }} --dport {{ f.port }} -j DNAT --to-destination {{ f.to_address }}{{ ':' ~ f.to_port if f.to_port is defined else '' }}
   # Source NAT, so replies come back through the tunnel.
-  iptables -w -t nat -A HOMELAB-WG-SNAT -p {{ f.proto }} -d {{ f.to_address }} --dport {{ f.to_port }} -j MASQUERADE
-  iptables -w -A HOMELAB-WG-FWD -o "$WG" -p {{ f.proto }} -d {{ f.to_address }} --dport {{ f.to_port }} -j ACCEPT
+  iptables -w -t nat -A HOMELAB-WG-SNAT -p {{ f.proto }} -d {{ f.to_address }} --dport {{ f.to_port | default(f.port) }} -j MASQUERADE
+  iptables -w -A HOMELAB-WG-FWD -o "$WG" -p {{ f.proto }} -d {{ f.to_address }} --dport {{ f.to_port | default(f.port) }} -j ACCEPT
 {% endfor %}
 
   iptables -w -A HOMELAB-WG-FWD -i "$WG" -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT

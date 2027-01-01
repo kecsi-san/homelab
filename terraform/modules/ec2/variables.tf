@@ -26,9 +26,10 @@ variable "iam_instance_profile" {
 }
 
 variable "ingress_rules" {
-  description = "Map of ingress rules: key => { port, protocol, ipv6, description }"
+  description = "Map of ingress rules: key => { port, to_port (optional, for a range), protocol, ipv6, description }"
   type = map(object({
     port        = number
+    to_port     = optional(number)
     protocol    = string
     ipv6        = bool
     description = string

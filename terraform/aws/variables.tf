@@ -88,3 +88,9 @@ variable "edge_instance_type" {
   type        = string
   default     = "t3a.small"
 }
+
+variable "minecraft_public" {
+  description = "Open the Minecraft ports to the internet. Leave false and pass -var on the command line (`just minecraft-public on`), so a plain apply closes them again."
+  type        = bool
+  default     = false
+}

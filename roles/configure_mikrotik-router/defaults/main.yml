@@ -42,18 +42,9 @@ mikrotik_nat_rules: []
 # and it is relayed through the edge node instead (playbooks/ec2-wireguard.yml).
 mikrotik_nat_rules_absent:
   - "Minecraft Bedrock internet access"
-
-# LAN clients that are told to use a public address get redirected to the LAN server instead
-# (hairpin NAT), so that traffic never leaves home. Each entry makes a dst-nat and a masquerade
-# rule: {name, lan, public_address, protocol, ports, to_address}. name has no spaces.
-mikrotik_hairpin_redirects:
-  # Minecraft (NetherNet) advertises only the edge address for gameplay, see the deployment.
-  - name: minecraft-game
-    lan: 192.168.1.0/24
-    public_address: 52.48.130.44
-    protocol: udp
-    ports: 19140-19149
-    to_address: 192.168.1.110
+  # Unused hairpin redirect: the server reaches LAN players directly.
+  - "minecraft-game-hairpin-dst"
+  - "minecraft-game-hairpin-src"
 
 # AAAA (IPv6) override records — point wildcard domains to loopback so browsers
 # prefer IPv4 (A records) over Cloudflare's public AAAA proxy addresses on LAN.

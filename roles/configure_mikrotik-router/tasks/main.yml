@@ -3,10 +3,6 @@
   ansible.builtin.import_tasks: nat.yml
   when: (mikrotik_nat_rules + mikrotik_nat_rules_absent) | length > 0
 
-- name: Configure hairpin redirects
-  ansible.builtin.import_tasks: hairpin.yml
-  tags: [mikrotik-hairpin]
-
 - name: Update existing MikroTik static DNS records
   community.routeros.api_find_and_modify:
     hostname: "{{ mikrotik_host }}"

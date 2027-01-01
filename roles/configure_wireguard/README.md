@@ -28,7 +28,7 @@ The security group or cloud firewall has to allow the listen port and the forwar
 | `wireguard_listen_port` | `51820` | UDP port |
 | `wireguard_public_interface` | default IPv4 interface | Where relayed traffic arrives |
 | `wireguard_peers` | `[]` | `{name, public_key, allowed_ips}` |
-| `wireguard_forwards` | `[]` | `{proto, port, to_address, to_port}` |
+| `wireguard_forwards` | `[]` | `{proto, port, to_address, to_port}`; `port` may be a range `a:b`, omit `to_port` to keep the port |
 
 ## Keys
 

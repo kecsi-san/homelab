@@ -35,7 +35,7 @@ resource "aws_security_group_rule" "ingress" {
   security_group_id = aws_security_group.this.id
   type              = "ingress"
   from_port         = each.value.port
-  to_port           = each.value.port
+  to_port           = coalesce(each.value.to_port, each.value.port)
   protocol          = each.value.protocol
   cidr_blocks       = ["0.0.0.0/0"]
   ipv6_cidr_blocks  = each.value.ipv6 ? ["::/0"] : []

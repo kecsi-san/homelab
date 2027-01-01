@@ -9,7 +9,13 @@ locals {
     smtp_submission = { port = 587, protocol = "tcp", ipv6 = true, description = "SMTP submission (STARTTLS)" }
     imaps           = { port = 993, protocol = "tcp", ipv6 = true, description = "IMAPS" }
     wireguard       = { port = 51820, protocol = "udp", ipv6 = false, description = "Wireguard VPN" }
-    minecraft       = { port = 19132, protocol = "udp", ipv6 = false, description = "Minecraft Bedrock, relayed home over WireGuard" }
+  }
+
+  # Minecraft (NetherNet) from the internet, relayed home over WireGuard. Closed unless
+  # var.minecraft_public is set; switch it with `just minecraft-public on|off`.
+  minecraft_ingress_rules = {
+    minecraft_signaling = { port = 19132, protocol = "tcp", ipv6 = false, description = "Minecraft signaling, relayed home" }
+    minecraft_game      = { port = 19140, to_port = 19149, protocol = "udp", ipv6 = false, description = "Minecraft gameplay, relayed home" }
   }
 }
 
@@ -42,7 +48,7 @@ module "ec2_edge" {
   key_pair_name        = aws_key_pair.edge.key_name
   instance_type        = var.edge_instance_type
   iam_instance_profile = var.iam_instance_profile
-  ingress_rules        = local.ingress_rules
+  ingress_rules        = merge(local.ingress_rules, var.minecraft_public ? local.minecraft_ingress_rules : {})
   sg_name              = "homelab-edge-new"
   instance_name        = "edge.kecskemethy.net"
 

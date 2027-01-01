@@ -135,7 +135,7 @@ ansible-playbook -i inventory/aws_hosts playbooks/ec2-vault.yml
 # AWS EC2 edge node — relay Microsoft consumer recipients through Amazon SES (changes only the relay settings, safe on the live main.cf; needs ec2/ses-relay in Vault, see docs/howtos/ses-relay.md)
 ansible-playbook -i inventory/aws_hosts playbooks/ec2-smarthost.yml --check --diff
 
-# AWS EC2 edge node — WireGuard hub, with the home router dialling in; relays Minecraft (UDP 19132) home (home line is behind CGNAT)
+# AWS EC2 edge node — WireGuard hub, with the home router dialling in; can relay Minecraft home (home line is behind CGNAT). `just minecraft-public on|off` opens or closes it (AWS rules + edge forwards, off by default)
 # Run from the home LAN: it changes the MikroTik too. Not part of ec2-edge.yml; run it after an edge rebuild
 ansible-playbook -i inventory/aws_hosts playbooks/ec2-wireguard.yml
 
@@ -204,7 +204,7 @@ ansible-playbook --syntax-check playbooks/local-core.yml
 - `pre-k8s.yml` — runs after `prerequisite.yml` and before `k8s.yml`; prepares nodes (etckeeper)
 - `post-k8s.yml` — runs after Kubernetes cluster is up; installs ArgoCD and bootstraps GitOps, sets up Longhorn node prerequisites and kube-extra (Traefik, Sealed Secrets and Headlamp come from ArgoCD), and the node-level auto-uncordon and image-prune timers
 - `post-k3s.yml` — runs after k3s install; installs ArgoCD then bootstraps GitOps (ArgoCD manages Traefik, Sealed Secrets, Headlamp via kube-gitops/k3s/)
-- `ec2-wireguard.yml` — WireGuard hub on the edge plus the MikroTik as its peer, relaying Minecraft's UDP 19132 to the k8s LoadBalancer at 192.168.1.110
+- `ec2-wireguard.yml` — WireGuard hub on the edge plus the MikroTik as its peer, optionally relaying Minecraft (TCP 19132, UDP 19140-19149) to the k8s LoadBalancer at 192.168.1.110 when run with `-e minecraft_public=true`
 - `configure-router.yml` — localhost only; upserts MikroTik DNS records and NAT rules via `configure_mikrotik-router` role; **must run before `k8s.yml`** so kubeadm can resolve the API VIP hostname (`api.k8s.<domain>`) during cluster init; also run after changing Traefik LB IPs, domain config, or port forwards
 - `upgrade.yml` — OS and Homebrew package upgrades across all kube hosts, one at a time; ends by listing hosts with a pending reboot and waiting firmware updates (never reboots or flashes)
 - `firmware.yml` — rolling firmware update of the kube nodes (`-e firmware_target=bios|dbx`, no default): health gate (`playbooks/tasks/k8s-health.yml`), confirmation, cordon, wait for the CNPG primary to move, delete PVC pods, `fwupdmgr update`, reboot, verify version, uncordon; a failure stops the run
@@ -416,7 +416,7 @@ ArgoCD itself is installed by the `setup_argocd` Ansible role (Helm, insecure mo
 | opencloud | opencloud | Raw manifests (`kube-gitops/k8s/opencloud/`) | Self-hosted file storage and sharing (Go, ownCloud Infinite Scale fork); no database, filesystem-backed; Authentik OIDC (public client, PKCE); `homelab-admins` group maps to the OpenCloud `admin` role via `proxy.yaml`; LAN-only (no `external-dns` annotation); its own community Helm chart is archived, so this is hand-rolled raw manifests instead, see `docs/research/homelab-cloud-storage-comparison.md`; admin password sourced from Vault via an `ExternalSecret`, the pilot for the SealedSecrets→Vault migration (see `docs/howtos/vault-secrets-architecture.md`) |
 | external-secrets | external-secrets | Helm (external-secrets.io) | Operator for the SealedSecrets→Vault migration; CRDs need `ServerSideApply=true` (exceed the 262KB apply limit, same class of issue as CNPG) |
 | external-secrets-config | external-secrets | Raw manifests (`kube-gitops/k8s/external-secrets/`) | `ClusterSecretStore` pointing at the `homelab/` Vault KV mount via AppRole auth, plus the one bootstrap SealedSecret holding ESO's own AppRole `secret_id` |
-| minecraft | minecraft | Raw manifests (`kube-gitops/k8s/minecraft/`) | Minecraft Bedrock server; `itzg/minecraft-bedrock-server`; UDP 19132 on 192.168.1.110 (kube-vip); 5Gi Longhorn PVC |
+| minecraft | minecraft | Raw manifests (`kube-gitops/k8s/minecraft/`) | Minecraft Bedrock server; `itzg/minecraft-bedrock-server`; NetherNet transport: TCP 19132 + UDP 19140-19149 on 192.168.1.110 (kube-vip), advertising the edge address; internet access is off unless `just minecraft-public on`; 5Gi Longhorn PVC |
 | pod-cleanup | kube-system | Raw manifests (`kube-gitops/k8s/pod-cleanup/`) | Nightly CronJob (03:00) deleting Failed + Succeeded pods cluster-wide; RBAC: list+delete pods |
 | reloader | reloader | Helm (stakater/reloader) | Rolls pods on ConfigMap/Secret change |
 | kube-prometheus-stack | monitoring | Helm (prometheus-community) | Prometheus + Alertmanager, scraping cluster + 4-node Debian `node_exporter`, ntfy webhook bridge; removed 2026-08-08 to free Longhorn disk space on `hped800g5` during a Postgres outage, reinstalled 2026-08-09 with `retentionSize` capped at 10GB (was unbounded 45GB); apiserver/etcd/controller-manager/scheduler scrape noise dropped same day (apiserver kept, filtered to just `kubernetes_build_info` for kromgo's badge; the other three fully disabled) cut TSDB active series ~65%, PVC now 15Gi (was 50Gi) |
