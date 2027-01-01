@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Features
 
+- advertise the edge address, redirect LAN players on the router ([8468c2d](https://github.com/kecsi-san/homelab/commit/8468c2d7bd8db520151ff2e81d5641797f8790a6) by Zoltan K).
 - advertise the edge address alongside the LAN one ([f1a793d](https://github.com/kecsi-san/homelab/commit/f1a793d5aa1f4c9e38002a8fefbbcd100a5de37a) by Zoltan K).
 - relay Minecraft through a WireGuard hub on the edge ([b25146f](https://github.com/kecsi-san/homelab/commit/b25146ffc5183464e20abb98c00866e96a2ce85e) by Zoltan K).
 - keep software RAID alerts configured ([0ba6261](https://github.com/kecsi-san/homelab/commit/0ba62615fe38deacac2c7ec0cf98f8bad37760f5) by Zoltan K).
