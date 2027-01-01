@@ -60,11 +60,11 @@ spec:
               value: "Europe/Budapest"
             # NetherNet: clients connect over TCP 19132, then get one UDP port each from this range
             # (address:public:local, one port per max player). Set explicitly because server.properties
-            # is kept on the volume. Clients are told both addresses: the LAN one and the edge's.
+            # is kept on the volume. The address is what clients are told to use: LAN only for now.
             - name: TRANSPORT
               value: "nethernet"
             - name: SERVER_UDP_PORTS
-              value: "192.168.1.110:19140-19149:19140-19149,52.48.130.44:19140-19149:19140-19149"
+              value: "192.168.1.110:19140-19149:19140-19149"
             - name: ALLOW_LIST
               value: "true"
           volumeMounts:
