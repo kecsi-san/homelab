@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Features
 
+- send the kube nodes' system mail through the edge, replacing Exim ([f3ebe08](https://github.com/kecsi-san/homelab/commit/f3ebe08255f0fe79224b2b04f9ce4c439e9ca710) by Zoltan K).
 - send prolion's system mail through the WireGuard tunnel ([28fe2d0](https://github.com/kecsi-san/homelab/commit/28fe2d0f4c1a4c62404b8b37e20f9a306835e26c) by Zoltan K).
 - let prolion mail the edge through the tunnel, add a client peer ([0f22741](https://github.com/kecsi-san/homelab/commit/0f22741845f084d4c62c71803dcb3525c71f3f41) by Zoltan K).
 - switch internet access on and off, off by default ([725cc18](https://github.com/kecsi-san/homelab/commit/725cc18fa35379b8cef27dd595e985526e9b8081) by Zoltan K).
