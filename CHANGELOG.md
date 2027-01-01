@@ -34,6 +34,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - stop writing Language and XSession to AccountsService ([ce3d9bf](https://github.com/kecsi-san/homelab/commit/ce3d9bfd79bb215958055707afb4cc629b30e94a) by Zoltan K).
 - update pinned versions and make the new binaries take effect ([91c58c9](https://github.com/kecsi-san/homelab/commit/91c58c9cbcc2633cc7f49de1ba049154a34e295f) by Zoltan K).
 
+### Reverts
+
+- advertise only the LAN address ([dd7d6bc](https://github.com/kecsi-san/homelab/commit/dd7d6bc88fdeef15658d1082cb2627b2d963de74) by Zoltan K).
+
 <!-- insertion marker -->
 ## [v0.3.0](https://github.com/kecsi-san/homelab/releases/tag/v0.3.0) - 2026-12-30
 
