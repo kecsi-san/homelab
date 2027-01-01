@@ -107,7 +107,6 @@ Recurring maintenance, not one-off tasks; re-verify occasionally rather than che
 - [ ] **`setup_bichon` role**: deploy Bichon email archive (Rust, IMAP pull from Dovecot, React UI); placeholder role created; see `docs/research/email-archive-software.md` for evaluation
 - [ ] **Test Minecraft from the internet (LAN works since 2027-01-01)**: `just minecraft-public on` opens TCP 19132 and UDP 19140-19149 (AWS and edge forwarding), `off` closes them, and off is the default. The server uses NetherNet (`TRANSPORT=raknet` is ignored by 1.26.71) and advertises the edge address; LAN players are reached directly. Never tested from outside. After a successful test, update the infrastructure map (`docs/infra-map`), which still shows the old router port forward.
 - [ ] **More WireGuard peers (workstation, kube nodes)**: the hub only has the router; add peers when there is a use for them.
-- [ ] **Delete `prolion`'s old SMTP secret in Vault (owner, 2027-01-01)**: run `vault kv metadata delete ec2/smtp-accounts/prolion`. The account is gone from the edge and nothing reads the secret.
 - [ ] **`configure_route53` role**: upsert Route53 A/TXT/MX records via `community.aws.route53` (analogous to `configure_mikrotik-router` + `configure_cloudflare-zone`); credentials via `secrets.yml` (`aws_access_key_id`, `aws_secret_access_key`); `configure-route53.yml` playbook
 
 ## Projects / Repos
@@ -160,7 +159,7 @@ Recurring maintenance, not one-off tasks; re-verify occasionally rather than che
 
 ## Done
 
-- [x] **Removed `prolion`'s SMTP account from the edge (2027-01-01)**: `prolion` sends through the WireGuard tunnel without a login, so the system user and its `mail_smtp_accounts` entry are gone. The role still supports such accounts.
+- [x] **Removed `prolion`'s SMTP account (2027-01-01)**: `prolion` sends through the WireGuard tunnel without a login, so the system user on the edge, its `mail_smtp_accounts` entry and the Vault secret `ec2/smtp-accounts/prolion` are gone. The role still supports such accounts.
 - [x] **The k8s nodes send system mail to the inbox (2027-01-01)**: Postfix replaced Exim on all four (`k8s-nodes.yml`, tag `mail-relay`) and relays through the WireGuard tunnel to the edge, which accepts their mail for its own domains only. A test mail from each node arrived, and a send to an outside address was refused. Until then their mail, including `apticron` reports and any `smartd` warning, stayed in a local mailbox. The old mailboxes are still in `/var/mail` on the nodes.
 - [x] **`prolion` sends system mail through the WireGuard tunnel (2027-01-01)**: Postfix relays to `10.99.0.1:25` without a login. The edge accepts port 25 through the tunnel from `prolion`'s address only and lists it in `mynetworks`. A test mail through `sendmail` was accepted by the edge.
 - [x] **WireGuard rollout and Minecraft (2027-01-01)**: tunnel from the MikroTik to the edge, Minecraft moved to NetherNet, internet access switched with `just minecraft-public on|off` (off by default), and the old hand-added Minecraft router rules removed through `configure_mikrotik-router`. Tool choice notes: `docs/research/homelab-remote-access-vpn-comparison.md`.
