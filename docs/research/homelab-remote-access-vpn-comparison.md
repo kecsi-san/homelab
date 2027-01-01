@@ -3,8 +3,8 @@ title: "Remote Access VPN and Tunnel Software"
 type: research
 status: done
 scope: [k8s, aws-ec2, network]
-created: 2027-01-02
-updated: 2027-01-02
+created: 2027-01-01
+updated: 2027-01-01
 tags: [vpn, wireguard, tailscale, netbird, pangolin, cloudflare-tunnel, comparison]
 ---
 
@@ -16,7 +16,7 @@ relay the Minecraft server (UDP 19132) to internet players, possibly replace Clo
 WARP for the Windows workstation, and possibly replace the Cloudflare Tunnel in front of
 the k8s cluster.
 
-This was a short web search on 2027-01-02, not a hands-on trial. Only plain WireGuard
+This was a short web search on 2027-01-01, not a hands-on trial. Only plain WireGuard
 has been used in this repo.
 
 ---
@@ -152,7 +152,7 @@ checked).
 
 ## Decision
 
-**Decided 2027-01-02: plain WireGuard.** It is the only candidate the router
+**Decided 2027-01-01: plain WireGuard.** It is the only candidate the router
 can run, it adds no service to the production edge node, and the Minecraft relay needs
 nothing more. It does not rule out Headscale or NetBird later.
 
