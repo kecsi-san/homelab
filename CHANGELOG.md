@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Features
 
+- let prolion mail the edge through the tunnel, add a client peer ([0f22741](https://github.com/kecsi-san/homelab/commit/0f22741845f084d4c62c71803dcb3525c71f3f41) by Zoltan K).
 - switch internet access on and off, off by default ([725cc18](https://github.com/kecsi-san/homelab/commit/725cc18fa35379b8cef27dd595e985526e9b8081) by Zoltan K).
 - advertise the edge address, redirect LAN players on the router ([8468c2d](https://github.com/kecsi-san/homelab/commit/8468c2d7bd8db520151ff2e81d5641797f8790a6) by Zoltan K).
 - advertise the edge address alongside the LAN one ([f1a793d](https://github.com/kecsi-san/homelab/commit/f1a793d5aa1f4c9e38002a8fefbbcd100a5de37a) by Zoltan K).
