@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Bug Fixes
 
+- use the RakNet transport so UDP 19132 works again ([ea4b982](https://github.com/kecsi-san/homelab/commit/ea4b982680061aaf9e83028e38812e965f0bc445) by Zoltan K).
 - restart the tunnel when the private key is regenerated ([723ccf0](https://github.com/kecsi-san/homelab/commit/723ccf01ca002c8838ec7f8ccfb17a5f1870d0d3) by Zoltan K).
 - accept a JSON string host list from Vault ([e744c05](https://github.com/kecsi-san/homelab/commit/e744c0573b4be483fd0e47cd8b575a114e62534f) by Zoltan K).
 - set kube_owner to root, required with Cilium by Kubespray 2.32 ([cf680f0](https://github.com/kecsi-san/homelab/commit/cf680f0e5c0d603f5cf2513c626680fdf3cfbffa) by Zoltan K).
