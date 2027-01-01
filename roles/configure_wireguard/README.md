@@ -6,7 +6,7 @@ carrier-grade NAT. Run it through `playbooks/ec2-wireguard.yml`.
 
 ## What it does
 
-- Installs `wireguard-tools` and generates the private key on the host. The key stays there.
+- Installs `wireguard` and generates the private key on the host. The key stays there.
 - Writes `/etc/wireguard/wg0.conf` and enables `wg-quick@wg0`.
 - For each entry in `wireguard_forwards`: DNAT from the public interface into the tunnel, source NAT
   so replies return the same way, and a matching FORWARD accept. Enables IPv4 forwarding.
