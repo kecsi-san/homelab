@@ -119,6 +119,8 @@ mail_mynetworks: []
 # DKIM-signed as if it were ours), and OpenDMARC does not judge mail they relay (SPF would
 # always fail for their address).
 mail_trusted_relays: []
+# Further hosts whose mail OpenDMARC does not judge, such as own machines listed in mail_mynetworks.
+mail_opendmarc_ignore_hosts: []
 # Action for mail that claims one of email_domains as sender but fails DMARC (forged, for
 # example From and To both our own address). "" = rule off, "add header" = flag as spam (the
 # milter header lets Sieve file it), "reject" = refuse at SMTP time. Needs mail_trusted_relays

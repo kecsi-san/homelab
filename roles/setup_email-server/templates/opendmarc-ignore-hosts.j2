@@ -2,6 +2,6 @@
 # these hosts: their address would always fail SPF for the original sender's domain.
 127.0.0.1
 ::1
-{% for ip in mail_trusted_relays %}
+{% for ip in mail_trusted_relays + mail_opendmarc_ignore_hosts %}
 {{ ip }}
 {% endfor %}

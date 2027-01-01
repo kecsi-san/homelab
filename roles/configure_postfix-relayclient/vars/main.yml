@@ -7,10 +7,10 @@ postfix_relayclient_settings:
   relayhost: "[{{ postfix_relayclient_host }}]:{{ postfix_relayclient_port }}"
   # The host's own name must be local, or mail to root bounces before the alias applies.
   mydestination: "$myhostname, {{ postfix_relayclient_local_names | join(', ') }}"
-  smtp_sasl_auth_enable: "yes"
+  smtp_sasl_auth_enable: "{{ 'yes' if postfix_relayclient_auth | bool else 'no' }}"
   smtp_sasl_password_maps: "hash:/etc/postfix/sasl_passwd"
   smtp_sasl_security_options: "noanonymous"
   smtp_sasl_tls_security_options: "noanonymous"
-  smtp_tls_security_level: "verify"
+  smtp_tls_security_level: "{{ postfix_relayclient_tls_level }}"
   smtp_tls_CAfile: "/etc/ssl/certs/ca-certificates.crt"
   inet_protocols: "ipv4"

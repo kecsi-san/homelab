@@ -15,6 +15,6 @@ UMask 0002
 UserID opendmarc
 
 RejectFailures true
-{% if mail_trusted_relays %}
+{% if mail_trusted_relays or mail_opendmarc_ignore_hosts %}
 IgnoreHosts /etc/opendmarc/ignore.hosts
 {% endif %}

@@ -46,9 +46,9 @@
         that:
           - postfix_relayclient_myhostname | length > 0
           - postfix_relayclient_host | length > 0
-          - postfix_relayclient_username | length > 0
-          - postfix_relayclient_password | length > 0
-        fail_msg: "postfix_relayclient_myhostname, _host, _username and _password must all be set"
+          - not (postfix_relayclient_auth | bool) or postfix_relayclient_username | length > 0
+          - not (postfix_relayclient_auth | bool) or postfix_relayclient_password | length > 0
+        fail_msg: "postfix_relayclient_myhostname and _host must be set, and _username and _password when _auth is true"
       no_log: true
 
     - name: Check whether Postfix is already configured
@@ -113,6 +113,7 @@
         mode: "0600"
       register: postfix_relayclient_sasl
       no_log: true
+      when: postfix_relayclient_auth | bool
 
     - name: Build the password map
       ansible.builtin.command: postmap hash:/etc/postfix/sasl_passwd
@@ -141,6 +142,17 @@
       changed_when: true
       register: postfix_relayclient_changed
 
+    # After the settings, so Postfix never points at a missing map.
+    - name: Remove the password files when no login is used
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop:
+        - /etc/postfix/sasl_passwd
+        - /etc/postfix/sasl_passwd.db
+      when: not (postfix_relayclient_auth | bool)
+      register: postfix_relayclient_no_sasl
+
     - name: Check the Postfix configuration
       ansible.builtin.command: /usr/sbin/postfix check
       changed_when: false
@@ -154,3 +166,4 @@
         postfix_relayclient_sasl is changed
         or postfix_relayclient_mailname is changed
         or postfix_relayclient_changed is changed
+        or postfix_relayclient_no_sasl is changed

@@ -15,3 +15,7 @@ wireguard_peers: []
 # a range ("19140:19149"); leave to_port out to keep the same port.
 # to_address must be covered by a peer's allowed_ips. Nothing else is forwarded.
 wireguard_forwards: []
+
+# Services on the hub itself that a tunnel address may open: {proto, port, from}. "from" is one IPv4
+# address, which must also be covered by a peer's allowed_ips. Everything else stays dropped.
+wireguard_input_allow: []

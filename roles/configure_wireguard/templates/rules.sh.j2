@@ -27,9 +27,12 @@ up() {
   iptables -w -t nat -N HOMELAB-WG-DNAT
   iptables -w -t nat -N HOMELAB-WG-SNAT
 
-  # Peers may ping this host but open no connections to it.
+  # Peers may ping this host; other new connections are dropped unless listed in wireguard_input_allow.
   iptables -w -A HOMELAB-WG-IN -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
   iptables -w -A HOMELAB-WG-IN -p icmp -j ACCEPT
+{% for a in wireguard_input_allow %}
+  iptables -w -A HOMELAB-WG-IN -p {{ a.proto }} -s {{ a.from }}/32 --dport {{ a.port }} -j ACCEPT
+{% endfor %}
   iptables -w -A HOMELAB-WG-IN -j DROP
 {% for f in wireguard_forwards %}
 

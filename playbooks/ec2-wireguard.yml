@@ -28,12 +28,14 @@
         name: configure_wireguard
       when: wireguard_enabled | default(false)
       vars:
-        wireguard_peers:
-          - name: home-router
-            public_key: "{{ hostvars['localhost']['mikrotik_wireguard_public_key'] | default('CHECK-MODE-PLACEHOLDER') }}"
-            allowed_ips:
-              - 10.99.0.2/32
-              - 192.168.1.110/32
+        wireguard_peers: "{{ [home_router_peer] + (wireguard_extra_peers | default([])) }}"
+        home_router_peer:
+          name: home-router
+          public_key: "{{ hostvars['localhost']['mikrotik_wireguard_public_key'] | default('CHECK-MODE-PLACEHOLDER') }}"
+          allowed_ips: >-
+            {{ ['10.99.0.2/32', '192.168.1.110/32']
+            + (wireguard_input_allow | default([]) | map(attribute='from')
+            | map('regex_replace', '$', '/32') | list) }}
         wireguard_forwards: "{{ minecraft_forwards if minecraft_public | default(false) | bool else [] }}"
         # TCP 19132 for signaling, one UDP port per player (SERVER_UDP_PORTS in the deployment).
         minecraft_forwards:

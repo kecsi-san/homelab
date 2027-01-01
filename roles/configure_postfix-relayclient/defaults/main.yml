@@ -13,6 +13,11 @@ postfix_relayclient_root_alias: ""
 # the role fails early when they are empty. Keep the password in Vault.
 postfix_relayclient_host: ""
 postfix_relayclient_port: 587
+# false for a relay that trusts this host by its address: no login, no password file.
+postfix_relayclient_auth: true
+# "verify" checks the relay's certificate against its name. Use "may" for a relay reached by
+# address over a link that is already encrypted, such as a VPN.
+postfix_relayclient_tls_level: verify
 postfix_relayclient_username: ""
 postfix_relayclient_password: ""
 

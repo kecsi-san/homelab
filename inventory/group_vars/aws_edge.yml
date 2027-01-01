@@ -151,6 +151,24 @@ edge_public_certs:
 
 # WireGuard hub (playbooks/ec2-wireguard.yml): the home router dials in, Minecraft is relayed to it.
 wireguard_enabled: true
+# prolion (static lease) sends its system mail to Postfix through the tunnel, without a login.
+# Road-warrior clients, next to the home router: they may ping the edge and nothing else.
+wireguard_extra_peers:
+  - name: windows-pc
+    public_key: v6pDXeSEUZAt7ByYh1KylxQC7dfwG4CTSZoxHpysNg8=
+    allowed_ips: [10.99.0.3/32]
+wireguard_input_allow:
+  - { proto: tcp, port: 25, from: 192.168.1.10 }
+# Setting mynetworks replaces Postfix's default (the host's own addresses), so they are listed too.
+mail_mynetworks:
+  - 127.0.0.0/8
+  - "[::1]/128"
+  - "{{ ansible_facts['default_ipv4']['address'] }}/32"
+  - "[{{ ansible_facts['default_ipv6']['address'] }}]/128"
+  - 10.99.0.1/32
+  - 192.168.1.10/32
+mail_opendmarc_ignore_hosts:
+  - 192.168.1.10
 
 mail_inet_protocols: all
 postfix_helo_checks_src: "{{ inventory_dir }}/files/aws_edge/helo_checks"
