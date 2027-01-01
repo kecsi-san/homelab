@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Features
 
+- advertise the edge address alongside the LAN one ([f1a793d](https://github.com/kecsi-san/homelab/commit/f1a793d5aa1f4c9e38002a8fefbbcd100a5de37a) by Zoltan K).
 - relay Minecraft through a WireGuard hub on the edge ([b25146f](https://github.com/kecsi-san/homelab/commit/b25146ffc5183464e20abb98c00866e96a2ce85e) by Zoltan K).
 - keep software RAID alerts configured ([0ba6261](https://github.com/kecsi-san/homelab/commit/0ba62615fe38deacac2c7ec0cf98f8bad37760f5) by Zoltan K).
 - manage cert-manager with ArgoCD, starting at v1.16.5 ([cd7c983](https://github.com/kecsi-san/homelab/commit/cd7c983473a3350dff1a090db369cd570e786775) by Zoltan K).
