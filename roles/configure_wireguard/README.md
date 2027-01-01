@@ -30,6 +30,13 @@ The security group or cloud firewall has to allow the listen port and the forwar
 | `wireguard_peers` | `[]` | `{name, public_key, allowed_ips}` |
 | `wireguard_forwards` | `[]` | `{proto, port, to_address, to_port}` |
 
+## Keys
+
+The private key is not backed up. To replace it, delete `/etc/wireguard/wg0.key` and run the
+playbook again: the role makes a new one, restarts the tunnel and gives the router the new public
+key. A rebuilt host gets a new key the same way. Peers configured by hand would need the new public
+key typed in.
+
 ## Check mode
 
 The public key is not read and the service is not touched under `--check`.

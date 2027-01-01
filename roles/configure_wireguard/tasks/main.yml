@@ -24,6 +24,7 @@
     cmd: "umask 077 && wg genkey > /etc/wireguard/{{ wireguard_interface }}.key"
     creates: "/etc/wireguard/{{ wireguard_interface }}.key"
   become: true
+  register: wireguard_key
   tags: [wireguard]
 
 - name: Read the public key
@@ -79,7 +80,7 @@
   ansible.builtin.systemd:
     name: "wg-quick@{{ wireguard_interface }}"
     enabled: true
-    state: "{{ 'restarted' if wireguard_rules is changed or wireguard_conf is changed else 'started' }}"
+    state: "{{ 'restarted' if wireguard_key is changed or wireguard_rules is changed or wireguard_conf is changed else 'started' }}"
   become: true
   when: not ansible_check_mode
   tags: [wireguard]
