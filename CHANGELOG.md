@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Bug Fixes
 
+- publish the NetherNet ports on the LAN address ([8073a85](https://github.com/kecsi-san/homelab/commit/8073a85d91e1db3a4728f608bab3467cd1d685be) by Zoltan K).
 - use the RakNet transport so UDP 19132 works again ([ea4b982](https://github.com/kecsi-san/homelab/commit/ea4b982680061aaf9e83028e38812e965f0bc445) by Zoltan K).
 - restart the tunnel when the private key is regenerated ([723ccf0](https://github.com/kecsi-san/homelab/commit/723ccf01ca002c8838ec7f8ccfb17a5f1870d0d3) by Zoltan K).
 - accept a JSON string host list from Vault ([e744c05](https://github.com/kecsi-san/homelab/commit/e744c0573b4be483fd0e47cd8b575a114e62534f) by Zoltan K).
