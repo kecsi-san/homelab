@@ -17,7 +17,7 @@ WARP for the Windows workstation, and possibly replace the Cloudflare Tunnel in 
 the k8s cluster.
 
 This was a short web search on 2027-01-02, not a hands-on trial. Only plain WireGuard
-has been worked on in this repo (roles written, rollout paused).
+has been used in this repo.
 
 ---
 
@@ -29,7 +29,7 @@ has been worked on in this repo (roles written, rollout paused).
 | Easy clients and Authentik login for several people | **Headscale** or **NetBird** |
 | To replace Cloudflare Tunnel for public web apps | **Pangolin**, on a server where ports 80/443 are free |
 
-**Recommended: plain WireGuard**, with the EC2 edge node as the hub and the MikroTik as
+**Chosen: plain WireGuard**, with the EC2 edge node as the hub and the MikroTik as
 a peer. See Decision below.
 
 ---
@@ -65,7 +65,7 @@ weekdays, so it can't be that box while it is off.
 | Router support | Native in RouterOS 7 |
 | Login | Key pairs only, no single sign-on |
 | Hub footprint | Kernel module plus `wireguard-tools` |
-| Repo status | Roles `configure_wireguard` and `configure_mikrotik-wireguard`, playbook `ec2-wireguard.yml` |
+| Repo status | Deployed with roles `configure_wireguard` and `configure_mikrotik-wireguard`, playbook `ec2-wireguard.yml` |
 
 **Pros:** Nothing new to host. Works with the router as it is. Ansible can manage both
 ends, and private keys never leave their device.
@@ -152,7 +152,7 @@ checked).
 
 ## Decision
 
-**Recommended, not yet confirmed: plain WireGuard.** It is the only candidate the router
+**Decided 2027-01-02: plain WireGuard.** It is the only candidate the router
 can run, it adds no service to the production edge node, and the Minecraft relay needs
 nothing more. It does not rule out Headscale or NetBird later.
 
