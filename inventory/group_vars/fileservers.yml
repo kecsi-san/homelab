@@ -26,7 +26,13 @@ admin_full_name: !vault |
 # Outbound port 25 is blocked from the home network, so mail goes through the edge on 587.
 postfix_relayclient_enabled: true
 postfix_relayclient_myhostname: "{{ inventory_hostname }}.kecskemethy.org"
-postfix_relayclient_host: mail.linuxbox.hu
+# The edge's WireGuard address: port 25, no login. The edge trusts prolion's address, which the
+# router passes through unchanged (see wireguard_input_allow and mail_mynetworks in aws_edge.yml).
+postfix_relayclient_host: 10.99.0.1
+postfix_relayclient_port: 25
+postfix_relayclient_auth: false
+# The certificate cannot match an address, and the tunnel already encrypts.
+postfix_relayclient_tls_level: may
 postfix_relayclient_root_alias: !vault |
           $ANSIBLE_VAULT;1.1;AES256
           32373530336663353637616161396131383336613235623061353666393565393435366637323732
@@ -38,12 +44,6 @@ postfix_relayclient_local_names:
   - prolion.kinet.local
   - localhost.kinet.local
   - localhost
-vault_smtp_account: >-
-  {{ lookup('community.hashi_vault.vault_kv2_get', 'smtp-accounts/' ~ inventory_hostname,
-     url=vault_api_addr | default('https://vault.kecskemethy.hu'), engine_mount_point='ec2',
-     auth_method='approle', role_id=vault_ansible_role_id, secret_id=vault_ansible_secret_id)['secret'] }}
-postfix_relayclient_username: "{{ vault_smtp_account['username'] }}"
-postfix_relayclient_password: "{{ vault_smtp_account['password'] }}"
 
 mdadm_monitor_enabled: true
 
