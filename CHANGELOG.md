@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Features
 
+- relay Minecraft through a WireGuard hub on the edge ([b25146f](https://github.com/kecsi-san/homelab/commit/b25146ffc5183464e20abb98c00866e96a2ce85e) by Zoltan K).
 - keep software RAID alerts configured ([0ba6261](https://github.com/kecsi-san/homelab/commit/0ba62615fe38deacac2c7ec0cf98f8bad37760f5) by Zoltan K).
 - manage cert-manager with ArgoCD, starting at v1.16.5 ([cd7c983](https://github.com/kecsi-san/homelab/commit/cd7c983473a3350dff1a090db369cd570e786775) by Zoltan K).
 - send-only SMTP accounts and Postfix relay client for fileservers ([34a59c1](https://github.com/kecsi-san/homelab/commit/34a59c15c9353c638b54026dbe82717c4fb419e0) by Zoltan K).
