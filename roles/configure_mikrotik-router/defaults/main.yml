@@ -45,6 +45,13 @@ mikrotik_nat_rules_absent:
   # Unused hairpin redirect: the server reaches LAN players directly.
   - "minecraft-game-hairpin-dst"
   - "minecraft-game-hairpin-src"
+  # Hand-added: TCP 19132 to prolion, from when Minecraft ran there.
+  - "minecraft server DNAT"
+
+# Firewall filter rules to delete, by comment.
+mikrotik_filter_rules_absent:
+  # The accept rule that went with the NAT rule above (the comment's typo is the router's).
+  - "minecarft accept and forward to server"
 
 # AAAA (IPv6) override records — point wildcard domains to loopback so browsers
 # prefer IPv4 (A records) over Cloudflare's public AAAA proxy addresses on LAN.

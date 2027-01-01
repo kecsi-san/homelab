@@ -1,0 +1,24 @@
+---
+- name: Read MikroTik filter rules
+  community.routeros.api:
+    hostname: "{{ mikrotik_host }}"
+    username: "{{ mikrotik_user }}"
+    password: "{{ mikrotik_password }}"
+    path: ip firewall filter
+    query: ".id comment"
+  register: filter_current
+  check_mode: false
+  changed_when: false
+
+- name: Remove retired MikroTik filter rules
+  community.routeros.api:
+    hostname: "{{ mikrotik_host }}"
+    username: "{{ mikrotik_user }}"
+    password: "{{ mikrotik_password }}"
+    path: ip firewall filter
+    remove: "{{ item['.id'] }}"
+  loop: >-
+    {{ filter_current.msg | selectattr('comment', 'defined')
+       | selectattr('comment', 'in', mikrotik_filter_rules_absent) | list }}
+  loop_control:
+    label: "{{ item.comment }}"
